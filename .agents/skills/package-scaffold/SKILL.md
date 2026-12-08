@@ -1,6 +1,6 @@
 ---
 name: package-scaffold
-description: "Use this skill when adding Laravel package capabilities or wiring them through the service provider: commands, migrations, routes, config merges, views, translations, assets, middleware, publish tags, workbench files, or console-only behavior."
+description: "Use this skill when adding PHP package capabilities or wiring them through the service provider: commands, migrations, routes, config merges, views, translations, assets, middleware, publish tags, workbench files, or console-only behavior."
 license: MIT
 metadata:
   author: laravel
@@ -39,20 +39,20 @@ Provider wiring anti-patterns:
 
 ## References
 
-- `src/*ServiceProvider.php`
-- `config/*.php`
-- `routes/*.php`
-- `resources/views/`
-- `lang/`
-- `database/migrations/`
-- `public/`
-- `src/Console/Commands/`
-- `tests/Feature/` and `tests/Unit/`
+- `src/php/src/*ServiceProvider.php`
+- `src/php/config/*.php`
+- `src/php/routes/*.php`
+- `resources/views/php/`
+- `src/php/lang/`
+- `database/migrations/php/`
+- `resources/dist/`
+- `src/php/src/Console/Commands/`
+- `src/php/tests/Feature/` and `src/php/tests/Unit/`
 
 ## Examples
 
-- Add an Artisan command: create the command class under `src/Console/Commands`, register it in the `commands` array inside the `runningInConsole()` guard, add a feature test for observable console output, and document the command if it is user-facing.
-- Add a publishable migration: place the migration in `database/migrations`, wire it through a console-guarded `publishesMigrations` call with a `:package_slug-migrations` tag, and test publish behavior with Testbench.
+- Add an Artisan command: create the command class under `src/php/src/Console/Commands`, register it in the `commands` array inside the `runningInConsole()` guard, add a feature test for observable console output, and document the command if it is user-facing.
+- Add a publishable migration: place the migration in `database/migrations/php`, wire it through a console-guarded `publishesMigrations` call with a `:package_slug-migrations` tag, and test publish behavior with Testbench.
 - Wire a new publish tag by adding a `publishes` map inside the existing console-guarded publishing method and naming the tag with `:package_slug-*`.
 
 ## Anti-Patterns

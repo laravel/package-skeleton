@@ -3,6 +3,6 @@ parameters:
     paths:
         - src
         - config
-        - database
+        - ../../database/migrations/php
         - routes
-    tmpDir: build/phpstan
+    tmpDir: ../../build/phpstan

@@ -35,12 +35,12 @@
     },
     "autoload": {
         "psr-4": {
-            "VendorName\\Skeleton\\": "src/"
+            "VendorName\\Skeleton\\": "src/php/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "VendorName\\Skeleton\\Tests\\": "tests/",
+            "VendorName\\Skeleton\\Tests\\": "src/php/tests/",
             "Workbench\\App\\": "workbench/app/",
             "Workbench\\Database\\Factories\\": "workbench/database/factories/",
             "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
@@ -48,10 +48,10 @@
     },
     "scripts": {
         "post-install-cmd": [
-            "@php configure.php"
+            "@php src/php/configure.php"
         ],
         "post-update-cmd": [
-            "@php configure.php"
+            "@php src/php/configure.php"
         ],
         "post-autoload-dump": [
             "@clear",
@@ -69,19 +69,19 @@
             "@php vendor/bin/testbench serve --ansi"
         ],
         "lint": [
-            "vendor/bin/pint --parallel"
+            "vendor/bin/pint --config=src/php/pint.json --parallel"
         ],
         "lint:check": [
-            "vendor/bin/pint --parallel --test"
+            "vendor/bin/pint --config=src/php/pint.json --parallel --test"
         ],
         "analyse": [
-            "vendor/bin/phpstan analyse"
+            "vendor/bin/phpstan analyse --configuration=src/php/phpstan.neon.dist"
         ],
         "test:types": [
-            "vendor/bin/pest --type-coverage --min=100"
+            "vendor/bin/pest --configuration=src/php/phpunit.xml.dist --test-directory=src/php/tests --type-coverage --min=100"
         ],
         "test:unit": [
-            "vendor/bin/pest --parallel"
+            "vendor/bin/pest --configuration=src/php/phpunit.xml.dist --test-directory=src/php/tests --parallel"
         ],
         "test": [
             "@analyse",

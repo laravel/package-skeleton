@@ -1,11 +1,23 @@
+# PHP
 /vendor
 /build
+/coverage/
 /.phpunit.cache
 /.phpunit.result.cache
-/coverage
-composer.lock
-.phpunit.cache
-.phpunit.result.cache
+/composer.lock
+
+# Rust
+/target
+/Cargo.lock
+
+# Go
+*.test
+/coverage.out
+
+# Editors and operating systems
 .DS_Store
+Thumbs.db
 .idea
 .vscode
+.fleet
+.zed

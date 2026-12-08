@@ -1,12 +1,27 @@
 # Laravel Package Skeleton
 
-A starter template for building beautiful Laravel packages.
+A starter template for building beautiful Laravel packages for [Laravel](https://laravel.com/docs/packages), [Laravel Rust](https://laravel.com/rust/docs/packages), and [Laravel Go](https://laravel.com/go/docs/packages) from one repository.
 
 ## Introduction
 
-This skeleton provides everything you need to start building a Laravel package. It comes pre-configured with a service provider, testing via Pest, static analysis via Larastan, code formatting via Pint, and a workbench application for end-to-end development — all wired up and ready to go.
+This skeleton provides everything you need to start building a Laravel package in PHP, Rust, Go, or all three. Each language comes pre-configured with the same parts: a service provider (or Go package), a configuration setting, a route file, a view, a console command, a migration, shared assets, and tests that prove each one works. PHP also ships translations, a facade, a Laravel Boost skill, Larastan, Pint, and a Testbench workbench.
 
-An interactive configuration script personalizes the skeleton for your package during `composer install`, setting up your namespace, service provider, and only the features you need.
+An interactive configuration script personalizes the skeleton during `composer install`, setting up your names and keeping only the languages and features you need.
+
+## Layout
+
+The root is shaped like a Laravel package, and each folder you expect holds one subfolder per language:
+
+| Path | What it holds |
+| --- | --- |
+| `src/php`, `src/rust`, `src/go` | Each language's code, tests, README, and tool configuration. `src/php` also holds `config`, `lang`, and `routes`. |
+| `database/migrations/{php,rust,go}` | Each language's migrations for the same tables. |
+| `resources/views/{php,rust,go}` | Blade, MiniJinja, and Go `html/template` views. |
+| `resources/dist` | Assets every language serves. |
+| `spec/SPEC.md` | The settings, tables, and behavior every language implements. |
+| `composer.json`, `Cargo.toml`, `go.mod` | Each language's manifest, in the root so every language can read the shared folders. |
+
+If you keep only PHP, the configuration script moves everything back to the conventional Laravel package layout.
 
 ## Getting Started
 
@@ -27,13 +42,15 @@ If you prefer to configure manually, install without scripts and run the configu
 
 ```bash
 composer install --no-scripts
-php configure.php
+php src/php/configure.php
 ```
 
-Once configured, verify everything is working:
+Once configured, verify everything is working with each language you kept:
 
 ```bash
 composer test
+cargo test
+go test ./...
 ```
 
 You may also boot the included workbench application to test your package end-to-end:
@@ -49,12 +66,12 @@ The workbench app will be available at `http://localhost:8000`.
 The configuration script supports non-interactive mode for CI or scripted setups. Pass `--no-interaction` along with any metadata options you'd like to prefill:
 
 ```bash
-php configure.php --no-interaction --config --routes
+php src/php/configure.php --no-interaction --php --rust --config --routes
 ```
 
 Non-interactive mode also activates automatically when the `COMPOSER_NO_INTERACTION=1` environment variable is set, when an AI agent is detected, or when standard input is not an interactive terminal.
 
-Omitting feature flags includes every package feature; passing specific flags includes only those features. Tools work the same way: omitting tool flags such as `--dependabot` or `--changelog` includes every tool, while passing specific flags includes only those tools.
+Languages work like features: omitting `--php`, `--rust`, and `--go` includes every language, while passing specific flags includes only those languages. Omitting feature flags includes every package feature; passing specific flags includes only those features. Tools work the same way: omitting tool flags such as `--dependabot` or `--changelog` includes every tool, while passing specific flags includes only those tools.
 
 Since the default package description is empty, passing `--package-description` is recommended so the generated `composer.json` is ready to publish.
 

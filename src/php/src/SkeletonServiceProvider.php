@@ -34,7 +34,7 @@ class SkeletonServiceProvider extends ServiceProvider
         /* @end-chisel-routes */
 
         /* @chisel-views */
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'skeleton');
+        $this->loadViewsFrom(__DIR__.'/../../../resources/views/php', 'skeleton');
         /* @end-chisel-views */
 
         /* @chisel-translations */
@@ -55,7 +55,7 @@ class SkeletonServiceProvider extends ServiceProvider
 
         /* @chisel-views */
         $this->publishes([
-            __DIR__.'/../resources/views' => resource_path('views/vendor/skeleton'),
+            __DIR__.'/../../../resources/views/php' => resource_path('views/vendor/skeleton'),
         ], ['skeleton', 'skeleton-views']);
         /* @end-chisel-views */
 
@@ -67,13 +67,13 @@ class SkeletonServiceProvider extends ServiceProvider
 
         /* @chisel-assets */
         $this->publishes([
-            __DIR__.'/../public' => public_path('vendor/skeleton'),
+            __DIR__.'/../../../resources/dist' => public_path('vendor/skeleton'),
         ], ['skeleton', 'skeleton-assets']);
         /* @end-chisel-assets */
 
         /* @chisel-migrations */
         $this->publishesMigrations([
-            __DIR__.'/../database/migrations' => database_path('migrations'),
+            __DIR__.'/../../../database/migrations/php' => database_path('migrations'),
         ], ['skeleton', 'skeleton-migrations']);
         /* @end-chisel-migrations */
 

@@ -1,11 +1,39 @@
-name: tests
+name: php
 
 on:
   push:
     branches:
       - main
       - '*.x'
+    paths-ignore:
+      - 'Cargo.toml'
+      - 'src/rust/**'
+      - 'database/migrations/rust/**'
+      - 'resources/views/rust/**'
+      - '.github/workflows/rust.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'go.work'
+      - 'src/go/**'
+      - 'database/migrations/go/**'
+      - 'resources/views/go/**'
+      - 'resources/dist.go'
+      - '.github/workflows/go.yml'
   pull_request:
+    paths-ignore:
+      - 'Cargo.toml'
+      - 'src/rust/**'
+      - 'database/migrations/rust/**'
+      - 'resources/views/rust/**'
+      - '.github/workflows/rust.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'go.work'
+      - 'src/go/**'
+      - 'database/migrations/go/**'
+      - 'resources/views/go/**'
+      - 'resources/dist.go'
+      - '.github/workflows/go.yml'
 
 permissions:
   contents: read
@@ -68,4 +96,4 @@ jobs:
 
       - name: Test Suite (Windows)
         if: runner.os == 'Windows'
-        run: vendor/bin/pest
+        run: vendor/bin/pest --test-directory=src/php/tests

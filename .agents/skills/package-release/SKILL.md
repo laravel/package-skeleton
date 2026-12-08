@@ -18,7 +18,8 @@ Prepare a safe package release checklist and implementation without tagging, pus
 2. Validate the release state with `composer test` before recommending a release.
 3. Confirm whether version metadata needs to change; many Laravel packages rely on Git tags rather than a hardcoded package version.
 4. Review tag naming, release branch, and GitHub release workflow behavior before any release command.
-5. Do not tag, push, or publish without explicit user approval.
+5. Release each language on its own: the PHP package with a `vX.Y.Z` tag, the Go module with the same `vX.Y.Z` tags, since `go.mod` is in the root, and the Rust crate with `cargo publish` from the root. Validate the language being released with its own checks.
+6. Do not tag, push, or publish without explicit user approval.
 
 ## References
 

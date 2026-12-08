@@ -1,0 +1,50 @@
+[package]
+name = "vendor-name-skeleton"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "A Laravel Rust package skeleton."
+authors = ["Author Name <author@example.com>"]
+license = "MIT"
+readme = "src/rust/README.md"
+repository = "https://github.com/vendor-name/skeleton"
+keywords = ["laravel"]
+build = "src/rust/build.rs"
+include = [
+    "/src/rust/**",
+    "/database/migrations/rust/**",
+    "/resources/views/rust/**",
+    "/resources/dist/**",
+    "/Cargo.toml",
+    "/LICENSE.md",
+]
+
+[lib]
+path = "src/rust/src/lib.rs"
+
+[[test]]
+name = "package"
+path = "src/rust/tests/package.rs"
+
+[dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = [
+    "database",
+] }
+
+[dev-dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = [
+    "minijinja",
+    "database-sqlite",
+] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"
+exit = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+todo = "warn"
+unimplemented = "warn"

@@ -578,7 +578,7 @@ class LaravelPackageSkeletonConfigurator
     private array $manualSteps = [];
 
     /**
-     * @var array{'metadata': array<string, mixed>, 'selected_features': list<string>, 'selected_tools': list<string>, 'removed_paths': list<string>, 'modified_files': list<string>, 'manual_steps': list<string>}
+     * @var array{'metadata': array<string, mixed>, 'selected_languages': list<string>, 'selected_features': list<string>, 'selected_tools': list<string>, 'removed_paths': list<string>, 'modified_files': list<string>, 'manual_steps': list<string>}
      */
     private array $summary = [];
 
@@ -588,6 +588,8 @@ class LaravelPackageSkeletonConfigurator
 
     private Metadata $metadata;
 
+    private Features $languages;
+
     private Features $features;
 
     private Tools $tools;
@@ -596,8 +598,10 @@ class LaravelPackageSkeletonConfigurator
     {
         $this->rootDir = rtrim($rootDir, DIRECTORY_SEPARATOR);
         $this->metadata = new MetaData($this->rootDir);
+        $this->languages = new Features;
         $this->features = new Features;
         $this->tools = new Tools;
+        $this->registerLanguages();
         $this->registerFeatures();
         $this->registerTools();
     }
@@ -611,7 +615,7 @@ class LaravelPackageSkeletonConfigurator
         }
 
         if (! $this->dependenciesAreInstalled()) {
-            $message = 'Composer dependencies are not installed. Run `composer install` before `php configure.php`.';
+            $message = 'Composer dependencies are not installed. Run `composer install` before `php src/php/configure.php`.';
 
             if ($this->hasNonInteractiveSignals()) {
                 $this->writeJson($this->failed($message));
@@ -687,6 +691,14 @@ class LaravelPackageSkeletonConfigurator
 
         $this->metadata->collect();
 
+        $languages = multiselect(
+            'Package Languages',
+            $this->languages->labels(),
+            $this->flaggedLanguages() ?: $this->languages->keys(),
+            required: true,
+            info: fn (string $key) => $this->languages->get($key)->description ?? '',
+        );
+
         $defaultFeatures = $this->flaggedFeatures() ?: $this->features->keys();
 
         $features = multiselect(
@@ -712,6 +724,7 @@ class LaravelPackageSkeletonConfigurator
 
         $result = spin(
             fn (): array => $this->configure([
+                'languages' => $languages,
                 'features' => $features,
                 'tools' => $tools,
             ]),
@@ -766,6 +779,7 @@ class LaravelPackageSkeletonConfigurator
         }
 
         $result = $this->configure([
+            'languages' => $this->flaggedLanguages() ?: $this->languages->keys(),
             'features' => $this->flaggedFeatures() ?: $this->features->keys(),
             'tools' => $this->flaggedTools() ?: $this->tools->keys(),
         ]);
@@ -786,6 +800,17 @@ class LaravelPackageSkeletonConfigurator
         return $this->response($success, $result['errors'], [
             'summary' => $result['summary'] ?? [],
         ]);
+    }
+
+    /** @return list<string> */
+    private function flaggedLanguages(): array
+    {
+        return array_values(
+            array_filter(
+                $this->languages->keys(),
+                fn (string $language): bool => (bool) $this->input()->getOption($this->keyToOption($language)),
+            ),
+        );
     }
 
     /** @return list<string> */
@@ -868,24 +893,365 @@ class LaravelPackageSkeletonConfigurator
 
     private function providerPath(): string
     {
-        return sprintf('%s/src/%sServiceProvider.php', $this->rootDir, $this->metadata->className());
+        return sprintf('%s/src/php/src/%sServiceProvider.php', $this->rootDir, $this->metadata->className());
+    }
+
+    private function goPackageName(): string
+    {
+        $name = (string) preg_replace('/[^a-z0-9]+/', '', strtolower($this->metadata->packageSlug()));
+
+        return preg_match('/^[a-z]/', $name) === 1 ? $name : 'pkg'.$name;
+    }
+
+    private function rustCrateName(): string
+    {
+        return $this->slug($this->metadata->vendorSlug().'-'.$this->metadata->packageSlug());
+    }
+
+    /**
+     * Files in the Rust and Go ports that carry Chisel feature markers.
+     *
+     * @return list<string>
+     */
+    private function portFiles(): array
+    {
+        $go = $this->goPackageName();
+
+        return [
+            'src/rust/src/lib.rs',
+            'src/rust/src/provider.rs',
+            'src/rust/tests/package.rs',
+            'src/rust/README.md',
+            "src/go/{$go}.go",
+            "src/go/{$go}_test.go",
+            'src/go/helpers_test.go',
+            'src/go/README.md',
+        ];
+    }
+
+    /**
+     * Remove a feature from the Rust and Go ports.
+     *
+     * @param  list<string>  $paths
+     * @param  list<string>  $cargoLines
+     */
+    private function removeFromPorts(string $feature, array $paths, array $cargoLines = []): void
+    {
+        foreach ($paths as $path) {
+            $this->removePath($path);
+        }
+
+        foreach ($this->portFiles() as $file) {
+            $this->removeChiselSection($file, $feature);
+        }
+
+        if ($cargoLines !== []) {
+            $this->removeLinesContaining('Cargo.toml', $cargoLines);
+        }
+    }
+
+    private function registerLanguages(): void
+    {
+        $readme = $this->rootDir.'/README.md';
+        $agents = $this->rootDir.'/AGENTS.md';
+        $workflow = $this->rootDir.'/.github/workflows/php.yml';
+
+        $this->languages->add(
+            Feature::from(
+                key: 'php',
+                label: 'PHP',
+                description: 'Laravel package in src/php, installed with Composer',
+            )->onRemove(fn () => [
+                $this->removePath('src/php'),
+                $this->removePath('composer.json'),
+                $this->removePath('composer.lock'),
+                $this->removePath('testbench.yaml'),
+                $this->removePath('workbench'),
+                $this->removePath('resources/boost'),
+                $this->removePath('database/migrations/php'),
+                $this->removePath('resources/views/php'),
+                $this->removePath('.github/workflows/php.yml'),
+                $this->removePath('.agents/skills/package-php'),
+                $this->removePath('.agents/skills/package-scaffold'),
+                $this->removePath('.agents/skills/package-testing'),
+                $this->removePath('.agents/skills/package-compatibility'),
+                $this->removePath('.agents/skills/package-generate-skill'),
+                $this->removeDependabotEcosystem('composer'),
+                $this->removeMarkdownSection($agents, 'PHP Package'),
+                $this->removeLinesContaining($agents, ['package-php', 'package-scaffold', 'package-testing', 'package-compatibility', 'package-generate-skill']),
+                $this->removeLinesContaining($readme, ['src/php']),
+                $this->removeLinesContaining($this->rootDir.'/.gitattributes', ['export-ignore']),
+                $this->removeLinesContaining($this->rootDir.'/.gitignore', ['# PHP', '/build', '/coverage/', 'phpunit', 'composer.lock']),
+                $this->manualSteps[] = 'Delete `vendor/`: it only held the tools that configured this package.',
+            ]),
+        );
+
+        $this->languages->add(
+            Feature::from(
+                key: 'rust',
+                label: 'Rust',
+                description: 'Laravel Rust crate in src/rust',
+            )->onRemove(fn () => [
+                $this->removePath('src/rust'),
+                $this->removePath('Cargo.toml'),
+                $this->removePath('Cargo.lock'),
+                $this->removePath('target'),
+                $this->removePath('database/migrations/rust'),
+                $this->removePath('resources/views/rust'),
+                $this->removePath('.github/workflows/rust.yml'),
+                $this->removePath('.agents/skills/package-rust'),
+                $this->removeDependabotEcosystem('cargo'),
+                $this->removeMarkdownSection($agents, 'Rust Package'),
+                $this->removeLinesContaining($agents, ['package-rust']),
+                $this->removeLinesContaining($readme, ['src/rust']),
+                $this->removeLinesContaining($workflow, ['rust', 'Cargo']),
+                $this->removeLinesContaining($this->rootDir.'/.gitignore', ['# Rust', '/target', '/Cargo.lock']),
+                $this->removeLinesContaining($this->rootDir.'/.gitattributes', ['rust', 'Cargo']),
+            ]),
+        );
+
+        $this->languages->add(
+            Feature::from(
+                key: 'go',
+                label: 'Go',
+                description: 'Laravel Go module in src/go',
+            )->onRemove(fn () => [
+                $this->removePath('src/go'),
+                $this->removePath('go.mod'),
+                $this->removePath('go.sum'),
+                $this->removePath('go.work'),
+                $this->removePath('database/migrations/go'),
+                $this->removePath('resources/views/go'),
+                $this->removePath('resources/dist.go'),
+                $this->removePath('.github/workflows/go.yml'),
+                $this->removePath('.agents/skills/package-go'),
+                $this->removeDependabotEcosystem('gomod'),
+                $this->removeMarkdownSection($agents, 'Go Package'),
+                $this->removeLinesContaining($agents, ['package-go']),
+                $this->removeLinesContaining($readme, ['src/go']),
+                $this->removeLinesContaining($workflow, ['/go', 'go.mod', 'go.sum', 'go.work', 'go.yml', 'dist.go']),
+                $this->removeLinesContaining($this->rootDir.'/.gitattributes', ['/go', 'dist.go']),
+                $this->removeLinesContaining($this->rootDir.'/.gitignore', ['# Go', '*.test', '/coverage.out']),
+            ]),
+        );
+    }
+
+    /**
+     * Collapse a PHP-only package back to the conventional Laravel package layout.
+     */
+    private function flattenPhpPackage(): void
+    {
+        $this->removePath('spec');
+        $this->removeMarkdownSection($this->rootDir.'/AGENTS.md', 'Languages');
+        $this->removeLinesContaining($this->rootDir.'/.github/workflows/php.yml', ['paths-ignore:']);
+        $this->removeLinesContaining($this->rootDir.'/.gitattributes', ['/spec', '/src/php/README.md']);
+        $this->removeLinesContaining($this->rootDir.'/AGENTS.md', ['Lives in `src/php`']);
+        $this->renamePath('.github/workflows/php.yml', '.github/workflows/tests.yml');
+        $this->mergePhpReadme();
+
+        $this->collapseLanguageDirectory('database/migrations');
+        $this->collapseLanguageDirectory('resources/views');
+
+        $source = $this->rootDir.'/src/php';
+        $temporary = $this->rootDir.'/src-php';
+
+        rename($source.'/src', $temporary);
+
+        foreach (new FilesystemIterator($source, FilesystemIterator::SKIP_DOTS) as $item) {
+            $this->movePath($item->getPathname(), $this->rootDir.'/'.$item->getFilename());
+        }
+
+        rmdir($source);
+        rmdir($this->rootDir.'/src');
+        rename($temporary, $this->rootDir.'/src');
+        $this->trackRemoved('src/php');
+
+        foreach ($this->textFiles($this->rootDir) as $file) {
+            $contents = (string) file_get_contents($file);
+            $updated = str_replace(
+                [
+                    ' --configuration=src/php/phpunit.xml.dist',
+                    ' --configuration=src/php/phpstan.neon.dist',
+                    ' --test-directory=src/php/tests',
+                    ' --config=src/php/pint.json',
+                    "__DIR__.'/../../../",
+                    'database/migrations/php',
+                    'resources/views/php',
+                    'workflows/php.yml',
+                    '/php.yml?',
+                    ' for Laravel</h1>',
+                    "## PHP Package\n\n\n",
+                    'src/php/src',
+                    'src/php/',
+                ],
+                ['', '', '', '', "__DIR__.'/../", 'database/migrations', 'resources/views', 'workflows/tests.yml', '/tests.yml?', '</h1>', "## Package Conventions\n\n", 'src', ''],
+                $contents,
+            );
+
+            if (in_array($this->relativePath($file), ['phpunit.xml.dist', 'phpstan.neon.dist'], true)) {
+                $updated = str_replace('../../', '', $updated);
+            }
+
+            if ($this->relativePath($file) === '.github/workflows/tests.yml') {
+                $updated = str_replace('name: php', 'name: tests', $updated);
+            }
+
+            $this->replaceFileContents($file, $contents, $updated);
+        }
+    }
+
+    /**
+     * Replace the language index in the README with the PHP package's own README.
+     */
+    private function mergePhpReadme(): void
+    {
+        $readme = $this->rootDir.'/README.md';
+        $phpReadme = $this->rootDir.'/src/php/README.md';
+
+        if (! file_exists($readme) || ! file_exists($phpReadme)) {
+            return;
+        }
+
+        $contents = (string) file_get_contents($readme);
+        $php = rtrim((string) file_get_contents($phpReadme))."\n";
+
+        $this->replaceFileContents(
+            $readme,
+            $contents,
+            preg_replace_callback('/<!-- @languages -->.*?<!-- @end-languages -->\n/s', fn (): string => $php, $contents) ?? $contents,
+        );
+
+        $this->removePath('src/php/README.md');
+    }
+
+    /**
+     * Turn `<path>/php` into `<path>` once PHP is the only language left.
+     */
+    private function collapseLanguageDirectory(string $path): void
+    {
+        $language = $this->rootDir.'/'.$path.'/php';
+
+        if (! is_dir($language)) {
+            return;
+        }
+
+        $temporary = $this->rootDir.'/'.$path.'-php';
+
+        rename($language, $temporary);
+        rmdir($this->rootDir.'/'.$path);
+        rename($temporary, $this->rootDir.'/'.$path);
+        $this->trackRemoved($path.'/php');
+    }
+
+    private function movePath(string $source, string $destination): void
+    {
+        if (! is_dir($source) || ! is_dir($destination)) {
+            rename($source, $destination);
+
+            return;
+        }
+
+        foreach (new FilesystemIterator($source, FilesystemIterator::SKIP_DOTS) as $item) {
+            $this->movePath($item->getPathname(), $destination.'/'.$item->getFilename());
+        }
+
+        rmdir($source);
+    }
+
+    private function tidyGitignore(): void
+    {
+        $path = $this->rootDir.'/.gitignore';
+
+        if (! file_exists($path)) {
+            return;
+        }
+
+        $contents = (string) file_get_contents($path);
+        $updated = ltrim(preg_replace('/\n{3,}/', "\n\n", $contents) ?? $contents, "\n");
+
+        $this->replaceFileContents($path, $contents, $updated);
+    }
+
+    private function removeDependabotEcosystem(string $ecosystem): void
+    {
+        $path = $this->rootDir.'/.github/dependabot.yml';
+
+        if (! file_exists($path)) {
+            return;
+        }
+
+        $contents = (string) file_get_contents($path);
+        $pattern = '/\n  - package-ecosystem: "'.preg_quote($ecosystem, '/').'".*?(?=\n\n  - package-ecosystem|\s*\z)/s';
+
+        $this->replaceFileContents($path, $contents, preg_replace($pattern, '', $contents) ?? $contents);
+    }
+
+    /**
+     * Format the ports, since longer names can move code past formatter limits.
+     *
+     * @param  list<string>  $selectedLanguages
+     */
+    private function formatPorts(array $selectedLanguages): void
+    {
+        if (in_array('rust', $selectedLanguages, true)) {
+            $path = $this->rootDir.'/Cargo.toml';
+            $contents = (string) file_get_contents($path);
+
+            $this->replaceFileContents($path, $contents, str_replace("features = [\n] }", 'features = [] }', $contents));
+
+            if (! $this->commandExists('cargo') || ! $this->runCommand(['cargo', 'fmt'])['success']) {
+                $this->manualSteps[] = 'Run `cargo fmt`: Cargo was not available to format the Rust package.';
+            }
+        }
+
+        if (in_array('go', $selectedLanguages, true)) {
+            $directories = array_values(array_filter(
+                $this->goDirectories(),
+                fn (string $directory): bool => is_dir($this->rootDir.'/'.$directory),
+            ));
+
+            foreach ($directories as $directory) {
+                foreach ($this->textFiles($this->rootDir.'/'.$directory) as $file) {
+                    if (! str_ends_with($file, '.go')) {
+                        continue;
+                    }
+
+                    $contents = (string) file_get_contents($file);
+
+                    // gofmt allows a single blank line; removed sections can leave more.
+                    $this->replaceFileContents($file, $contents, preg_replace('/\n{3,}/', "\n\n", $contents) ?? $contents);
+                }
+            }
+
+            if ($directories !== [] && $this->commandExists('gofmt')) {
+                $this->runCommand(['gofmt', '-w', ...$directories]);
+            }
+        }
+    }
+
+    /** @return list<string> */
+    private function goDirectories(): array
+    {
+        return ['src/go', 'database/migrations/go', 'resources/views/go'];
     }
 
     private function registerFeatures(): void
     {
-        $featureTest = $this->rootDir.'/tests/Feature/ExampleTest.php';
-        $readme = $this->rootDir.'/README.md';
+        $featureTest = $this->rootDir.'/src/php/tests/Feature/ExampleTest.php';
+        $readme = $this->rootDir.'/src/php/README.md';
+        $phpstan = $this->rootDir.'/src/php/phpstan.neon.dist';
 
         $this->features->add(
             Feature::from(
                 key: 'config',
                 label: 'Configuration file',
             )->onRemove(fn () => [
-                $this->removePath('config'),
+                $this->removePath('src/php/config'),
+                $this->removeFromPorts('config', ['src/rust/src/config.rs']),
                 $this->removeChiselSection($this->providerPath(), 'config'),
                 $this->removeChiselSection($featureTest, 'config'),
                 $this->removeMarkdownSection($readme, 'Publishing the Configuration File'),
-                $this->removeLinesContaining($this->rootDir.'/phpstan.neon.dist', ['        - config']),
+                $this->removeLinesContaining($phpstan, ['        - config']),
             ]),
         );
 
@@ -894,10 +1260,11 @@ class LaravelPackageSkeletonConfigurator
                 key: 'routes',
                 label: 'Routes',
             )->onRemove(fn () => [
-                $this->removePath('routes'),
+                $this->removePath('src/php/routes'),
+                $this->removeFromPorts('routes', ['src/rust/src/routes', 'src/go/routes.go']),
                 $this->removeChiselSection($this->providerPath(), 'routes'),
                 $this->removeLinesContaining($readme, ['route', 'Route']),
-                $this->removeLinesContaining($this->rootDir.'/phpstan.neon.dist', ['        - routes']),
+                $this->removeLinesContaining($phpstan, ['        - routes']),
             ]),
         );
 
@@ -906,7 +1273,12 @@ class LaravelPackageSkeletonConfigurator
                 key: 'views',
                 label: 'Views',
             )->onRemove(fn () => [
-                $this->removePath('resources/views'),
+                $this->removePath('resources/views/php'),
+                $this->removeFromPorts(
+                    'views',
+                    ['resources/views/rust', 'resources/views/go', 'src/go/views.go'],
+                    ['"/resources/views/rust/**",', '"minijinja",'],
+                ),
                 $this->removeChiselSection($this->providerPath(), 'views'),
                 $this->removeChiselSection($featureTest, 'views'),
                 $this->removeMarkdownSection($readme, 'Publishing the Views'),
@@ -918,7 +1290,7 @@ class LaravelPackageSkeletonConfigurator
                 key: 'translations',
                 label: 'Translations',
             )->onRemove(fn () => [
-                $this->removePath('lang'),
+                $this->removePath('src/php/lang'),
                 $this->removeChiselSection($this->providerPath(), 'translations'),
                 $this->removeChiselSection($featureTest, 'translations'),
                 $this->removeMarkdownSection($readme, 'Publishing the Translations'),
@@ -930,7 +1302,8 @@ class LaravelPackageSkeletonConfigurator
                 key: 'commands',
                 label: 'Commands',
             )->onRemove(fn () => [
-                $this->removePath('src/Console/Commands'),
+                $this->removePath('src/php/src/Console/Commands'),
+                $this->removeFromPorts('commands', ['src/rust/src/console', 'src/go/command.go']),
                 $this->removeChiselSection($this->providerPath(), 'commands'),
                 $this->removeChiselSection($featureTest, 'commands'),
                 $this->removeLinesContaining($readme, ['command', 'Command']),
@@ -942,10 +1315,16 @@ class LaravelPackageSkeletonConfigurator
                 key: 'migrations',
                 label: 'Migrations',
             )->onRemove(fn () => [
-                $this->removePath('database/migrations'),
+                $this->removePath('database/migrations/php'),
+                $this->removeLinesContaining($this->rootDir.'/.github/workflows/rust.yml', ['Migration Formatter', 'database/migrations/rust/*.rs']),
+                $this->removeFromPorts(
+                    'migrations',
+                    ['database/migrations/rust', 'database/migrations/go', 'src/rust/build.rs', 'src/go/migrations.go'],
+                    ['build = ', '"/database/migrations/rust/**",', '"database",', '"database-sqlite",'],
+                ),
                 $this->removeChiselSection($this->providerPath(), 'migrations'),
                 $this->removeMarkdownSection($readme, 'Publishing and Running the Migrations'),
-                $this->removeLinesContaining($this->rootDir.'/phpstan.neon.dist', ['        - database']),
+                $this->removeLinesContaining($phpstan, ['        - ../../database']),
             ]),
         );
 
@@ -954,7 +1333,7 @@ class LaravelPackageSkeletonConfigurator
                 key: 'facade',
                 label: 'Facade',
             )->onRemove(fn () => [
-                $this->removePath('src/Facades'),
+                $this->removePath('src/php/src/Facades'),
                 $this->removeLinesContaining($readme, ['facade', 'Facade']),
             ]),
         );
@@ -964,7 +1343,17 @@ class LaravelPackageSkeletonConfigurator
                 key: 'assets',
                 label: 'Assets',
             )->onRemove(fn () => [
-                $this->removePath('public'),
+                $this->removePath('resources/dist'),
+                $this->removeFromPorts(
+                    'assets',
+                    ['resources/dist.go', 'src/go/assets.go'],
+                    ['"/resources/dist/**",'],
+                ),
+                $this->removeLinesContaining($this->rootDir.'/.github/workflows/rust.yml', ['resources/dist']),
+                $this->removeLinesContaining($this->rootDir.'/.github/workflows/go.yml', ['resources/dist']),
+                $this->removeLinesContaining($this->rootDir.'/.github/workflows/php.yml', ['resources/dist']),
+                $this->removeLinesContaining($this->rootDir.'/.gitattributes', ['resources/dist']),
+                $this->removeLinesContaining($this->rootDir.'/AGENTS.md', ['`resources/dist`']),
                 $this->removeChiselSection($this->providerPath(), 'assets'),
                 $this->removeMarkdownSection($readme, 'Publishing the Public Assets'),
             ]),
@@ -1094,6 +1483,8 @@ class LaravelPackageSkeletonConfigurator
      */
     private function configure(array $options): array
     {
+        $selectedLanguages = array_values($options['languages'] ?? $this->languages->keys());
+        $hasPhp = in_array('php', $selectedLanguages, true);
         $selectedFeatures = array_values(
             $options['features'] ?? $this->features->keys(),
         );
@@ -1103,6 +1494,7 @@ class LaravelPackageSkeletonConfigurator
 
         $this->summary = [
             'metadata' => $this->metadata->toArray(),
+            'selected_languages' => $selectedLanguages,
             'selected_features' => $selectedFeatures,
             'selected_tools' => $selectedTools,
             'removed_paths' => [],
@@ -1114,8 +1506,19 @@ class LaravelPackageSkeletonConfigurator
         $this->replacePackageAgentsMarkdown();
         $this->replacePlaceholders();
         $this->renamePackageFiles();
-        $this->updateComposerJson($selectedFeatures);
+        $this->removeLanguageMarkers();
+
+        if ($hasPhp) {
+            $this->updateComposerJson($selectedFeatures);
+        }
+
         $this->removePath('.agents/skills/skeleton-development');
+
+        foreach (array_diff($this->languages->keys(), $selectedLanguages) as $languageToRemove) {
+            $this->languages->get($languageToRemove)->remove();
+        }
+
+        $this->tidyGitignore();
 
         foreach (array_diff($this->features->keys(), $selectedFeatures) as $featureToRemove) {
             $this->features->get($featureToRemove)->remove();
@@ -1126,16 +1529,25 @@ class LaravelPackageSkeletonConfigurator
         }
 
         $this->removeChiselMarkers($selectedFeatures);
-        $this->linkClaudeGuidance();
         $this->cleanupEmptyDirectories();
+        $this->formatPorts($selectedLanguages);
 
-        $formatResult = $this->runCommand([PHP_BINARY, 'vendor/bin/pint']);
-
-        if (! $formatResult['success']) {
-            return $this->failed('Code formatting failed: '.$formatResult['output']);
+        if ($selectedLanguages === ['php']) {
+            $this->flattenPhpPackage();
         }
 
-        $this->removeConfigureDependencies();
+        $this->linkClaudeGuidance();
+
+        if ($hasPhp) {
+            $pintConfig = file_exists($this->rootDir.'/src/php/pint.json') ? 'src/php/pint.json' : 'pint.json';
+            $formatResult = $this->runCommand([PHP_BINARY, 'vendor/bin/pint', '--config='.$pintConfig]);
+
+            if (! $formatResult['success']) {
+                return $this->failed('Code formatting failed: '.$formatResult['output']);
+            }
+
+            $this->removeConfigureDependencies();
+        }
 
         if ($this->isGithubMode('create')) {
             $github = $this->createGitHubRepository($this->githubConfig);
@@ -1149,18 +1561,57 @@ class LaravelPackageSkeletonConfigurator
             $this->tools->get($toolToAdd)->add();
         }
 
-        $this->summary['manual_steps'] = $this->tools->manualSteps();
+        $this->summary['manual_steps'] = [...$this->tools->manualSteps(), ...$this->manualSteps];
 
         if (! $this->isGithubMode('create')) {
-            $this->removePath('configure.php');
+            $this->removeConfigureScript();
         }
 
-        $this->runCommand([...$this->composerCommand(), 'dump-autoload', '--quiet']);
+        if ($hasPhp) {
+            $this->runCommand([...$this->composerCommand(), 'dump-autoload', '--quiet']);
+        }
 
         sort($this->summary['modified_files']);
         sort($this->summary['removed_paths']);
 
         return $this->success(['summary' => $this->summary]);
+    }
+
+    private function removeConfigureScript(): void
+    {
+        $this->removePath('configure.php');
+        $this->removePath('src/php/configure.php');
+    }
+
+    private function configureScriptPath(): string
+    {
+        return file_exists($this->rootDir.'/src/php/configure.php')
+            ? $this->rootDir.'/src/php/configure.php'
+            : $this->rootDir.'/configure.php';
+    }
+
+    /**
+     * The package README lists every language between markers; keep the list, drop the markers.
+     */
+    private function removeLanguageMarkers(): void
+    {
+        $readme = $this->rootDir.'/README.md';
+        $contents = (string) file_get_contents($readme);
+
+        if ($this->selectedLanguagesAreOnlyPhp()) {
+            return;
+        }
+
+        $this->replaceFileContents(
+            $readme,
+            $contents,
+            preg_replace('/<!-- @(end-)?languages -->\n/', '', $contents) ?? $contents,
+        );
+    }
+
+    private function selectedLanguagesAreOnlyPhp(): bool
+    {
+        return ($this->summary['selected_languages'] ?? []) === ['php'];
     }
 
     private function replacePlaceholders(): void
@@ -1187,14 +1638,33 @@ class LaravelPackageSkeletonConfigurator
                 continue;
             }
 
+            if ($this->isGoPortFile($file)) {
+                // Go identifiers cannot contain dashes, so the package name gets its own form.
+                $contents = preg_replace(
+                    '/(?<=ackage )skeleton|\bskeleton(?=\.[A-Z]| ")/',
+                    $this->goPackageName(),
+                    $contents,
+                ) ?? $contents;
+            }
+
             $updated = preg_replace_callback(
                 $placeholderPattern,
                 fn (array $matches): string => $replacements[(string) $matches[0]],
                 $contents,
             ) ?? $contents;
 
-            $this->replaceFileContents($file, $contents, $updated);
+            $this->replaceFileContents($file, (string) file_get_contents($file), $updated);
         }
+    }
+
+    private function isGoPortFile(string $path): bool
+    {
+        $relativePath = $this->relativePath($path);
+
+        return str_starts_with($relativePath, 'src/go/') ||
+            str_starts_with($relativePath, 'database/migrations/go/') ||
+            str_starts_with($relativePath, 'resources/views/go/') ||
+            str_starts_with($relativePath, '.agents/skills/package-go/');
     }
 
     /**
@@ -1209,6 +1679,9 @@ class LaravelPackageSkeletonConfigurator
         $packageSlug = $this->metadata->packageSlug();
 
         return [
+            'vendor-name-skeleton' => $this->rustCrateName(),
+            'vendor_name_skeleton' => $this->snake($this->rustCrateName()),
+            'SKELETON' => strtoupper($this->snake($packageSlug)),
             ':author_name' => $this->metadata->authorName(),
             ':author_email' => $this->metadata->authorEmail(),
             ':author_username' => $vendorSlug,
@@ -1255,7 +1728,7 @@ class LaravelPackageSkeletonConfigurator
 
             if (
                 $this->isSkippedPath($relativePath) ||
-                $relativePath === 'configure.php'
+                in_array($relativePath, ['configure.php', 'src/php/configure.php'], true)
             ) {
                 continue;
             }
@@ -1288,6 +1761,9 @@ class LaravelPackageSkeletonConfigurator
             'workbench',
             '.phpunit.cache',
             'bootstrap/cache',
+            'target',
+            'Cargo.lock',
+            'go.sum',
         ];
 
         foreach ($toSkip as $skip) {
@@ -1305,13 +1781,17 @@ class LaravelPackageSkeletonConfigurator
         $packageSlug = $this->metadata->packageSlug();
         $tableName = $this->snake($packageSlug).'_placeholder';
 
+        $goPackage = $this->goPackageName();
+
         $toRename = [
-            'src/Skeleton.php' => "src/{$className}.php",
-            'src/SkeletonServiceProvider.php' => "src/{$className}ServiceProvider.php",
-            'src/Facades/Skeleton.php' => "src/Facades/{$className}.php",
-            'src/Console/Commands/SkeletonCommand.php' => "src/Console/Commands/{$className}Command.php",
-            'config/skeleton.php' => "config/{$packageSlug}.php",
-            'routes/skeleton.php' => "routes/{$packageSlug}.php",
+            'src/php/src/Skeleton.php' => "src/php/src/{$className}.php",
+            'src/php/src/SkeletonServiceProvider.php' => "src/php/src/{$className}ServiceProvider.php",
+            'src/php/src/Facades/Skeleton.php' => "src/php/src/Facades/{$className}.php",
+            'src/php/src/Console/Commands/SkeletonCommand.php' => "src/php/src/Console/Commands/{$className}Command.php",
+            'src/go/skeleton.go' => "src/go/{$goPackage}.go",
+            'src/go/skeleton_test.go' => "src/go/{$goPackage}_test.go",
+            'src/php/config/skeleton.php' => "src/php/config/{$packageSlug}.php",
+            'src/php/routes/skeleton.php' => "src/php/routes/{$packageSlug}.php",
             'resources/boost/skills/skeleton' => "resources/boost/skills/{$packageSlug}-development",
         ];
 
@@ -1319,7 +1799,11 @@ class LaravelPackageSkeletonConfigurator
             $this->renamePath($from, $to);
         }
 
-        $migrationPaths = glob($this->rootDir.'/database/migrations/*create_skeleton_placeholder_table.php') ?: [];
+        $migrationPaths = [
+            ...(glob($this->rootDir.'/database/migrations/php/*create_skeleton_placeholder_table.php') ?: []),
+            ...(glob($this->rootDir.'/database/migrations/rust/*create_skeleton_placeholder_table.rs') ?: []),
+            ...(glob($this->rootDir.'/database/migrations/go/*create_skeleton_placeholder_table.go') ?: []),
+        ];
 
         foreach ($migrationPaths as $migration) {
             $destination = implode('/', [
@@ -1375,9 +1859,9 @@ class LaravelPackageSkeletonConfigurator
         unset($composer['scripts']['post-install-cmd']);
         unset($composer['scripts']['post-update-cmd']);
 
-        $composer['autoload']['psr-4'] = [$namespace => 'src/'];
+        $composer['autoload']['psr-4'] = [$namespace => 'src/php/src/'];
         $composer['autoload-dev']['psr-4'] =
-            [$namespace.'Tests\\' => 'tests/'] +
+            [$namespace.'Tests\\' => 'src/php/tests/'] +
             array_filter(
                 $composer['autoload-dev']['psr-4'] ?? [],
                 fn (string $key): bool => ! str_starts_with(
@@ -1467,7 +1951,7 @@ class LaravelPackageSkeletonConfigurator
      */
     private function removeChiselMarkers(array $selectedFeatures): void
     {
-        $featureTest = $this->rootDir.'/tests/Feature/ExampleTest.php';
+        $featureTest = $this->rootDir.'/src/php/tests/Feature/ExampleTest.php';
 
         if (empty($selectedFeatures)) {
             $this->removeChiselSection($this->providerPath(), 'any-features');
@@ -1478,6 +1962,10 @@ class LaravelPackageSkeletonConfigurator
         foreach ($selectedFeatures as $section) {
             $this->removeChiselSectionMarkers($this->providerPath(), $section);
             $this->removeChiselSectionMarkers($featureTest, $section);
+
+            foreach ($this->portFiles() as $file) {
+                $this->removeChiselSectionMarkers($file, $section);
+            }
         }
     }
 
@@ -1721,9 +2209,12 @@ class LaravelPackageSkeletonConfigurator
         foreach (
             [
                 'resources/boost',
+                'resources/views',
+                'resources/dist',
                 'resources',
+                'database/migrations',
                 'database',
-                'src/Console',
+                'src/php/src/Console',
                 '.github/workflows',
                 '.github',
             ] as $relativePath
@@ -1758,7 +2249,7 @@ class LaravelPackageSkeletonConfigurator
         $repository = $this->metadata->packageName();
         $commands = [];
         $runner = $github['runner'] ?? null;
-        $configurePath = $this->rootDir.'/configure.php';
+        $configurePath = $this->configureScriptPath();
         $configureContents = file_exists($configurePath)
             ? file_get_contents($configurePath)
             : false;
@@ -1808,7 +2299,7 @@ class LaravelPackageSkeletonConfigurator
             );
         }
 
-        $this->removePath('configure.php');
+        $this->removeConfigureScript();
 
         $gitCommands = [
             ['git', 'add', '--all'],
@@ -1864,6 +2355,10 @@ class LaravelPackageSkeletonConfigurator
             return;
         }
 
+        if (! is_dir(dirname($path))) {
+            $path = $this->rootDir.'/configure.php';
+        }
+
         file_put_contents($path, $contents);
     }
 
@@ -1905,6 +2400,16 @@ class LaravelPackageSkeletonConfigurator
             $this->features->keys(),
         );
 
+        $languageOptions = array_map(
+            fn (string $key) => new InputOption(
+                $this->keyToOption($key),
+                null,
+                InputOption::VALUE_NONE,
+                sprintf('Include the %s package', $this->languages->get($key)->label),
+            ),
+            $this->languages->keys(),
+        );
+
         $toolOptions = array_map(
             fn (string $key) => new InputOption(
                 $this->keyToOption($key),
@@ -1933,6 +2438,7 @@ class LaravelPackageSkeletonConfigurator
             new InputOption('verbose', 'v', InputOption::VALUE_NONE, 'Increase verbosity of output'),
             new InputOption('quiet', 'q', InputOption::VALUE_NONE, 'Quiet mode'),
             new InputOption('installer-dir', null, InputOption::VALUE_REQUIRED, 'Directory specified by the Laravel installer'),
+            ...$languageOptions,
             ...$featureOptions,
             ...$toolOptions,
             ...$metadataOptions,
@@ -1949,7 +2455,7 @@ class LaravelPackageSkeletonConfigurator
     {
         $suppressed = ['no-ansi', 'quiet'];
 
-        $lines = ['Usage: php configure.php [options]', '', 'Options:'];
+        $lines = ['Usage: php src/php/configure.php [options]', '', 'Options:'];
 
         foreach ($this->definition()->getOptions() as $option) {
             if (in_array($option->getName(), $suppressed, true)) {
@@ -2000,5 +2506,5 @@ if (
     PHP_SAPI === 'cli' &&
     realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__
 ) {
-    exit((new LaravelPackageSkeletonConfigurator(__DIR__))->run());
+    exit((new LaravelPackageSkeletonConfigurator(dirname(__DIR__, 2)))->run());
 }

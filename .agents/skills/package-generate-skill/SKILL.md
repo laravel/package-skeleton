@@ -32,14 +32,14 @@ Keep the package's bundled Boost skill accurate, concise, and focused on helping
 ## References
 
 - `resources/boost/skills/`
-- `src/*ServiceProvider.php`
-- `src/Facades/`
-- `src/Console/Commands/`
-- `config/*.php`
-- `routes/*.php`
-- `database/migrations/`
+- `src/php/src/*ServiceProvider.php`
+- `src/php/src/Facades/`
+- `src/php/src/Console/Commands/`
+- `src/php/config/*.php`
+- `src/php/routes/*.php`
+- `database/migrations/php/`
 - `README.md`
-- `tests/Feature/` and `tests/Unit/`
+- `src/php/tests/Feature/` and `src/php/tests/Unit/`
 
 ## Examples
 

@@ -24,8 +24,8 @@ Keep package code, dependencies, and workflows compatible with the supported Lar
 
 - `composer.json`
 - `.github/workflows/tests.yml`
-- `phpstan.neon.dist`
-- `tests/`
+- `src/php/phpstan.neon.dist`
+- `src/php/tests/`
 - `workbench/`
 
 ## Examples
