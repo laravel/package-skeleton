@@ -16,36 +16,22 @@ concurrency:
 
 jobs:
   configure:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: every language
-            os: ubuntu-latest
             command: bash configure.sh
-          - name: PHP from the installer
-            os: ubuntu-latest
-            command: php configure.php --installer-dir=.
-          - name: PHP from the installer on Windows
-            os: windows-latest
-            command: php configure.php --installer-dir=.
           - name: PHP and Rust with config and translations
-            os: ubuntu-latest
             command: bash configure.sh --php --rust --config --translations
           - name: Rust and Go with commands
-            os: ubuntu-latest
             command: bash configure.sh --rust --go --commands
           - name: Go with views
-            os: ubuntu-latest
             command: bash configure.sh --go --views
 
     name: ${{ matrix.name }}
-
-    defaults:
-      run:
-        shell: bash
 
     steps:
       - name: Checkout code
@@ -60,13 +46,11 @@ jobs:
           coverage: none
 
       - name: Setup Rust
-        if: runner.os != 'Windows'
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: clippy, rustfmt
 
       - name: Setup Go
-        if: runner.os != 'Windows'
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
@@ -82,7 +66,8 @@ jobs:
         run: |
           composer analyse
           composer lint:check
-          if [ "$RUNNER_OS" = Windows ]; then vendor/bin/pest; else composer test:types && composer test:unit; fi
+          composer test:types
+          composer test:unit
 
       - name: Rust
         if: hashFiles('Cargo.toml') != ''

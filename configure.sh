@@ -4,7 +4,6 @@ set -o pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT=configure.sh
-SHIM=configure.php
 
 LANGUAGES=(php rust go)
 FEATURES=(config routes views translations commands migrations facade assets boost_skill)
@@ -306,7 +305,7 @@ text_files() {
     find "$dir" \
         \( -path "$dir/.git" -o -path "$dir/vendor" -o -path "$dir/node_modules" -o -path "$dir/workbench" \
         -o -path "$dir/.phpunit.cache" -o -path "$dir/bootstrap/cache" -o -path "$dir/target" \) -prune \
-        -o -type f ! -path "$dir/Cargo.lock" ! -path "$dir/go.sum" ! -path "$dir/$SCRIPT" ! -path "$dir/$SHIM" -print0
+        -o -type f ! -path "$dir/Cargo.lock" ! -path "$dir/go.sum" ! -path "$dir/$SCRIPT" -print0
 }
 
 # Text edits
@@ -1015,8 +1014,8 @@ format_ports() {
 
         for directory in ${directories[@]+"${directories[@]}"}; do
             while IFS= read -r -d '' file; do
-                # gofmt allows a single blank line; removed sections can leave more.
-                [[ $file == *.go ]] && edit_file "$file" 's/\n{3,}/\n\n/g;'
+                # Removed sections can leave extra blank lines and empty struct bodies, which gofmt keeps.
+                [[ $file == *.go ]] && edit_file "$file" 's/\n{3,}/\n\n/g; s/ struct \{\n\}/ struct{}/g;'
             done < <(text_files "$ROOT/$directory")
         done
 
@@ -1121,11 +1120,6 @@ flatten_tracked_paths() {
     MODIFIED=(${paths[@]+"${paths[@]}"})
 }
 
-remove_scripts() {
-    remove_path "$SCRIPT"
-    remove_path "$SHIM"
-}
-
 link_claude_guidance() {
     link_or_copy_path AGENTS.md CLAUDE.md
     link_or_copy_path .agents .claude
@@ -1172,8 +1166,8 @@ create_github_repository() {
     fi
 
     backup=$(mktemp -d)
-    cp "$ROOT/$SCRIPT" "$ROOT/$SHIM" "$backup" 2> /dev/null
-    remove_scripts
+    cp "$ROOT/$SCRIPT" "$backup"
+    remove_path "$SCRIPT"
 
     if ! run_git git add --all ||
         ! run_git git -c "user.name=$(meta author_name)" -c "user.email=$(meta author_email)" commit -m 'Initial commit' ||
@@ -1201,7 +1195,6 @@ configure() {
     [ $has_php -eq 1 ] && update_composer_json
     update_cargo_toml
 
-    remove_path .agents/skills/skeleton-development
     remove_path .github/workflows/configure.yml
 
     for item in "${LANGUAGES[@]}"; do
@@ -1238,7 +1231,7 @@ configure() {
         add_tool "$item"
     done
 
-    [ "$GITHUB_MODE" = create ] || remove_scripts
+    [ "$GITHUB_MODE" = create ] || remove_path "$SCRIPT"
 
     if [ $has_php -eq 1 ] && command_exists composer && [ -d "$ROOT/vendor" ]; then
         (cd "$ROOT" && composer dump-autoload --quiet > /dev/null 2>&1)
@@ -1637,7 +1630,7 @@ run_non_interactive() {
 
 main() {
     if ! command_exists perl; then
-        echo 'Perl is required to configure the package. It ships with macOS, Linux, and Git for Windows.' >&2
+        echo 'Perl is required to configure the package. It ships with macOS and Linux; on Windows, run the script in WSL.' >&2
         return 1
     fi
 

@@ -45,10 +45,10 @@
     },
     "scripts": {
         "post-install-cmd": [
-            "@php configure.php"
+            "bash configure.sh"
         ],
         "post-update-cmd": [
-            "@php configure.php"
+            "bash configure.sh"
         ],
         "post-autoload-dump": [
             "@clear",

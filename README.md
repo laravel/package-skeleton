@@ -33,13 +33,13 @@ git clone https://github.com/laravel/package-skeleton.git my-package
 cd my-package
 ```
 
-Then, run the interactive configuration script. It needs only Bash and Perl, which ship with macOS, Linux, and Git for Windows, so you can configure a Rust or Go package without installing PHP:
+Then, run the interactive configuration script. It needs only Bash and Perl, which ship with macOS and Linux, so you can configure a Rust or Go package without installing PHP. On Windows, run it in [WSL](https://learn.microsoft.com/windows/wsl/install):
 
 ```bash
 bash configure.sh
 ```
 
-For a PHP package, `composer install` also starts the script automatically, and `laravel package my-package` from the [Laravel installer](https://github.com/laravel/installer) clones the skeleton and configures a PHP package in one step.
+For a PHP package, `composer install` also starts the script automatically.
 
 Once configured, verify everything is working with each language you kept:
 

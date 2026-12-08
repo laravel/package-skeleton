@@ -16,7 +16,7 @@ Keep the Laravel Rust crate a small, idiomatic Laravel Rust package that behaves
 
 1. Read `spec/SPEC.md`. If the change alters behavior, settings, or tables, update the spec and note which other languages need the same change.
 2. Read the framework docs for the installed version in `~/.cargo/registry/src/*/laravel-rust-<version>/docs/` (start with `packages.md`) instead of answering from memory; the framework changes between minor versions.
-3. Put each kind of code where *Where Things Go* says, and declare every new module in `src/rust/src/lib.rs`. Rust skips a file no `mod` line names, so `discover` never sees it.
+3. Put each kind of code where *Where Things Go* says, and declare every new module with a `mod` line in `src/rust/src/lib.rs` or its parent module. Rust skips a file no `mod` line names, so `discover` never sees it.
 4. Test it as `references/testing.md` describes, then run the checks below from the repository root, where `Cargo.toml` lives.
 
 ## Where Things Go
@@ -69,6 +69,7 @@ Run the checks, then follow `package-release`.
 
 - Add a setting: add a field with `#[env("SKELETON_<NAME>", default = ..)]` to `SkeletonConfig`, test the default and an override with `configure().with_envs([..])`, document it in `src/rust/README.md`, and keep it in the settings table in `spec/SPEC.md`.
 - Add a command: add `src/rust/src/console/<action>.rs` with a `#[command("skeleton:<action>")]` function, declare it in `src/rust/src/console/mod.rs`, and test it with `app.command(..)`.
+- Add a table: add `database/migrations/rust/<timestamp>_create_<table>_table.rs` with a `migrate` function, test it with `app.assert_database_empty(..)`, and add the table to `spec/SPEC.md`.
 
 ## Anti-Patterns
 

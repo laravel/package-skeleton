@@ -21,7 +21,7 @@ Keep the Laravel Go module a small, idiomatic Laravel Go package that behaves as
 
 ## Where Things Go
 
-- `src/go/skeleton.go`: `Skeleton`, the package: `New`, `From`, `Configure`, `Config`, and `Register`, which registers it as a service.
+- `src/go/skeleton.go`: `Skeleton`, the package: `New`, `From`, `Configure`, `Config`, and `Register`, which reads `Config` from `app.Env()` and registers the package as a service.
 - `src/go/routes.go`: routes, added with `app.Web`, `app.API` for routes under `/api`, or `app.Bare` for webhooks.
 - `resources/views/go/`: package `views`, `html/template` views embedded in `views.Files` and registered by `src/go/views.go` under the `skeleton::` namespace.
 - `database/migrations/go/`: package `migrations`, one file per migration, each listed in `migrations.All` with a timestamped name and registered by `src/go/migrations.go`.
@@ -65,6 +65,7 @@ Run the checks, then follow `package-release`.
 
 - Add a setting: add a field to `Config`, read it from `app.Env()` in `Register`, test the default and an override with `laraveltest.Env(..)`, document it in `src/go/README.md`, and keep it in the settings table in `spec/SPEC.md`.
 - Add a command: add a type with `Name`, `Description`, and `Run`, register it with `app.Commands` in `Register`, and test it with `newApp(t).Command(..)`.
+- Add a table: add a timestamped file to `database/migrations/go/` with a function that calls `schema.Create`, list it in `migrations.All`, test it with `newApp(t).AssertDatabaseEmpty(..)`, and add the table to `spec/SPEC.md`.
 
 ## Anti-Patterns
 
