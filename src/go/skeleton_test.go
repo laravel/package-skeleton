@@ -1,6 +1,9 @@
 package skeleton_test
 
 import (
+	/* @chisel-views */
+	"strings"
+	/* @end-chisel-views */
 	"testing"
 
 	/* @chisel-config */
@@ -13,9 +16,11 @@ import (
 	skeleton "github.com/vendor-name/skeleton/src/go"
 )
 
-func TestItResolvesTheSingleton(t *testing.T) {
-	if skeleton.From(newApp(t).Context()) == nil {
-		t.Fatal("the application should resolve the package")
+func TestItRegistersTheServiceAsASingleton(t *testing.T) {
+	ctx := newApp(t).Context()
+
+	if skeleton.From(ctx) == nil || skeleton.From(ctx) != skeleton.From(ctx) {
+		t.Fatal("the application should resolve one package instance")
 	}
 }
 
@@ -36,9 +41,14 @@ func TestItReadsThePackageConfigFromTheEnvironment(t *testing.T) {
 
 /* @end-chisel-config */
 /* @chisel-views */
-func TestItLoadsThePackageViews(t *testing.T) {
-	if !view.Exists(newApp(t).Context(), "skeleton::placeholder") {
-		t.Fatal("the package view should exist")
+func TestItRendersThePackageViews(t *testing.T) {
+	html, err := view.Render(newApp(t).Context(), "skeleton::placeholder", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(string(html), "Skeleton placeholder view.") {
+		t.Fatalf("got %q", html)
 	}
 }
 

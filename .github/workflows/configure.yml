@@ -1,0 +1,101 @@
+name: configure
+
+on:
+  push:
+    branches:
+      - main
+      - '*.x'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  configure:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: every language
+            os: ubuntu-latest
+            command: bash configure.sh
+          - name: PHP from the installer
+            os: ubuntu-latest
+            command: php configure.php --installer-dir=.
+          - name: PHP from the installer on Windows
+            os: windows-latest
+            command: php configure.php --installer-dir=.
+          - name: PHP and Rust with config and translations
+            os: ubuntu-latest
+            command: bash configure.sh --php --rust --config --translations
+          - name: Rust and Go with commands
+            os: ubuntu-latest
+            command: bash configure.sh --rust --go --commands
+          - name: Go with views
+            os: ubuntu-latest
+            command: bash configure.sh --go --views
+
+    name: ${{ matrix.name }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: 8.5
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo, sqlite, pdo_sqlite, bcmath, intl
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Rust
+        if: runner.os != 'Windows'
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Setup Go
+        if: runner.os != 'Windows'
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+
+      - name: Configure
+        run: ${{ matrix.command }} --no-interaction --author-name="Jane Doe" --author-email=jane@example.com --package-name=acme/fancy-widgets
+
+      - name: PHP
+        if: hashFiles('composer.json') != ''
+        run: |
+          composer analyse
+          composer lint:check
+          if [ "$RUNNER_OS" = Windows ]; then vendor/bin/pest; else composer test:types && composer test:unit; fi
+
+      - name: Rust
+        if: hashFiles('Cargo.toml') != ''
+        run: |
+          cargo fmt --check
+          if [ -d database/migrations/rust ]; then rustfmt --check --edition 2024 --config-path src/rust/rustfmt.toml database/migrations/rust/*.rs; fi
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+          cargo package --allow-dirty $(grep -q '"database",' Cargo.toml && echo --features laravel-rust/database-sqlite)
+
+      - name: Go
+        if: hashFiles('go.mod') != ''
+        run: |
+          test -z "$(gofmt -l $(go list -f '{{.Dir}}' ./...))"
+          go vet ./...
+          go test -race ./...

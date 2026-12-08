@@ -5,7 +5,7 @@ on:
     branches:
       - main
       - '*.x'
-    paths:
+    paths: &paths
       - 'go.mod'
       - 'go.sum'
       - 'go.work'
@@ -17,17 +17,7 @@ on:
       - 'spec/**'
       - '.github/workflows/go.yml'
   pull_request:
-    paths:
-      - 'go.mod'
-      - 'go.sum'
-      - 'go.work'
-      - 'src/go/**'
-      - 'database/migrations/go/**'
-      - 'resources/views/go/**'
-      - 'resources/dist/**'
-      - 'resources/dist.go'
-      - 'spec/**'
-      - '.github/workflows/go.yml'
+    paths: *paths
 
 permissions:
   contents: read

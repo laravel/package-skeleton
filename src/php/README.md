@@ -12,53 +12,85 @@
 
 :package_description
 
+This is the [Laravel](https://laravel.com) package for [:package_name](../../README.md).
+
 ## Installation
 
-You can install the package via Composer:
+Install the package with Composer:
 
-```bash
+```shell
 composer require :vendor_slug/:package_slug
 ```
+<!-- @chisel-migrations -->
 
-You may publish all of the package's resources at once:
+Then publish and run the package's migrations:
 
-```bash
-php artisan vendor:publish --tag=":package_slug"
-```
-
-Or, you may publish each resource individually:
-
-### Publishing the Configuration File
-
-```bash
-php artisan vendor:publish --tag=":package_slug-config"
-```
-
-### Publishing and Running the Migrations
-
-```bash
+```shell
 php artisan vendor:publish --tag=":package_slug-migrations"
 php artisan migrate
 ```
-
-### Publishing the Views
-
-```bash
-php artisan vendor:publish --tag=":package_slug-views"
-```
-
-### Publishing the Translations
-
-```bash
-php artisan vendor:publish --tag=":package_slug-lang"
-```
-
-### Publishing the Public Assets
-
-```bash
-php artisan vendor:publish --tag=":package_slug-assets"
-```
+<!-- @end-chisel-migrations -->
 
 ## Usage
 
 <!-- Add a basic usage example here. -->
+<!-- @chisel-config -->
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SKELETON_PLACEHOLDER` | `default` | A placeholder setting. |
+
+You can also publish the configuration file to `config/:package_slug.php`:
+
+```shell
+php artisan vendor:publish --tag=":package_slug-config"
+```
+<!-- @end-chisel-config -->
+<!-- @chisel-translations -->
+
+## Translations
+
+The package's JSON translations are loaded automatically. To change a line, add its key to your application's `lang/{locale}.json`:
+
+```json
+{
+    "Skeleton placeholder translation.": "Your translation."
+}
+```
+<!-- @end-chisel-translations -->
+<!-- @chisel-views -->
+
+## Views
+
+The package's views are registered under the `:package_slug` namespace. To customise one, publish the views to `resources/views/vendor/:package_slug`:
+
+```shell
+php artisan vendor:publish --tag=":package_slug-views"
+```
+<!-- @end-chisel-views -->
+<!-- @chisel-assets -->
+
+## Assets
+
+The package's assets are served from `/vendor/:package_slug/` once they are published to your application's `public/vendor/:package_slug` directory:
+
+```shell
+php artisan vendor:publish --tag=":package_slug-assets"
+```
+<!-- @end-chisel-assets -->
+<!-- @chisel-commands -->
+
+## Commands
+
+```shell
+php artisan skeleton:placeholder
+```
+<!-- @end-chisel-commands -->
+
+## Testing
+
+```shell
+composer test
+```

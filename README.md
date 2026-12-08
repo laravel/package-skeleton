@@ -14,10 +14,11 @@ The root is shaped like a Laravel package, and each folder you expect holds one 
 
 | Path | What it holds |
 | --- | --- |
-| `src/php`, `src/rust`, `src/go` | Each language's code, tests, README, and tool configuration. `src/php` also holds `config`, `lang`, and `routes`. |
+| `src/php`, `src/rust`, `src/go` | Each language's code, tests, README, and tool configuration. `src/php` also holds `config` and `routes`. |
 | `database/migrations/{php,rust,go}` | Each language's migrations for the same tables. |
 | `resources/views/{php,rust,go}` | Blade, MiniJinja, and Go `html/template` views. |
 | `resources/dist` | Assets every language serves. |
+| `lang` | JSON translations. PHP loads them today; JSON keeps them readable by Rust and Go once they support translations. |
 | `spec/SPEC.md` | The settings, tables, and behavior every language implements. |
 | `composer.json`, `Cargo.toml`, `go.mod` | Each language's manifest, in the root so every language can read the shared folders. |
 
@@ -32,18 +33,13 @@ git clone https://github.com/laravel/package-skeleton.git my-package
 cd my-package
 ```
 
-Then, install your dependencies. The interactive configuration script will run automatically:
+Then, run the interactive configuration script. It needs only Bash and Perl, which ship with macOS, Linux, and Git for Windows, so you can configure a Rust or Go package without installing PHP:
 
 ```bash
-composer install
+bash configure.sh
 ```
 
-If you prefer to configure manually, install without scripts and run the configuration separately:
-
-```bash
-composer install --no-scripts
-php src/php/configure.php
-```
+For a PHP package, `composer install` also starts the script automatically, and `laravel package my-package` from the [Laravel installer](https://github.com/laravel/installer) clones the skeleton and configures a PHP package in one step.
 
 Once configured, verify everything is working with each language you kept:
 
@@ -66,7 +62,7 @@ The workbench app will be available at `http://localhost:8000`.
 The configuration script supports non-interactive mode for CI or scripted setups. Pass `--no-interaction` along with any metadata options you'd like to prefill:
 
 ```bash
-php src/php/configure.php --no-interaction --php --rust --config --routes
+bash configure.sh --no-interaction --php --rust --config --routes
 ```
 
 Non-interactive mode also activates automatically when the `COMPOSER_NO_INTERACTION=1` environment variable is set, when an AI agent is detected, or when standard input is not an interactive terminal.

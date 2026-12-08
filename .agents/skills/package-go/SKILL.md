@@ -1,6 +1,6 @@
 ---
 name: package-go
-description: "Use this skill when changing the Laravel Go package: code in src/go, its migrations in database/migrations/go, views in resources/views/go, the root go.mod, checks, or a module release. Do not use for the PHP or Rust packages."
+description: "Use this skill when changing the Laravel Go package: code in src/go, its migrations in database/migrations/go, views in resources/views/go, the root go.mod, checks, or a module release. Do not use for the packages in other languages."
 license: MIT
 metadata:
   author: laravel
@@ -16,7 +16,7 @@ Keep the Laravel Go module a small, idiomatic Laravel Go package that behaves as
 
 1. Read `spec/SPEC.md`. If the change alters behavior, settings, or tables, update the spec and note which other languages need the same change.
 2. Read the framework docs for the installed version in `$(go env GOMODCACHE)/go.laravel.com@<version>/docs/` (start with `packages.md`) instead of answering from memory; the framework changes between minor versions.
-3. Put each kind of code where *Where Things Go* says: one file per part, with a `register<Part>` function called from `Register`.
+3. Put each kind of code where *Where Things Go* says: `Register` wires each part, and a part that needs its own imports gets its own file with a `register<Part>` function.
 4. Test it through the public API in `src/go/*_test.go`, then run the checks below from the repository root, where `go.mod` lives.
 
 ## Where Things Go

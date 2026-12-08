@@ -38,7 +38,7 @@ class SkeletonServiceProvider extends ServiceProvider
         /* @end-chisel-views */
 
         /* @chisel-translations */
-        $this->loadTranslationsFrom(__DIR__.'/../lang', 'skeleton');
+        $this->loadJsonTranslationsFrom(__DIR__.'/../../../lang');
         /* @end-chisel-translations */
 
         /* @chisel-any-features */
@@ -58,12 +58,6 @@ class SkeletonServiceProvider extends ServiceProvider
             __DIR__.'/../../../resources/views/php' => resource_path('views/vendor/skeleton'),
         ], ['skeleton', 'skeleton-views']);
         /* @end-chisel-views */
-
-        /* @chisel-translations */
-        $this->publishes([
-            __DIR__.'/../lang' => $this->app->langPath('vendor/skeleton'),
-        ], ['skeleton', 'skeleton-lang']);
-        /* @end-chisel-translations */
 
         /* @chisel-assets */
         $this->publishes([

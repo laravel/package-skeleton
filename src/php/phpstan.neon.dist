@@ -6,3 +6,5 @@ parameters:
         - ../../database/migrations/php
         - routes
     tmpDir: ../../build/phpstan
+    configDirectories:
+        - %currentWorkingDirectory%/src/php/config

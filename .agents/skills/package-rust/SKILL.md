@@ -1,6 +1,6 @@
 ---
 name: package-rust
-description: "Use this skill when changing the Laravel Rust package: code in src/rust, its migrations in database/migrations/rust, views in resources/views/rust, the root Cargo.toml, checks, or a crates.io release. Do not use for the PHP or Go packages."
+description: "Use this skill when changing the Laravel Rust package: code in src/rust, its migrations in database/migrations/rust, views in resources/views/rust, the root Cargo.toml, checks, or a crates.io release. Do not use for the packages in other languages."
 license: MIT
 metadata:
   author: laravel
@@ -55,9 +55,9 @@ cargo test
 ## Releasing
 
 1. While the version is `0.y.z`, a breaking change (a removed public item, a renamed environment variable, a changed migration) bumps `y`; anything else bumps `z`. Set it in `Cargo.toml`.
-2. Run the checks, then `cargo package --list` and confirm it lists every file in `src/rust/`, `database/migrations/rust/`, `resources/views/rust/`, and `resources/dist/`.
-3. Run `cargo publish --dry-run`.
-4. Ask before running `cargo publish`. A published version cannot be replaced, only yanked.
+2. Run the checks, then `cargo package --allow-dirty --features laravel-rust/database-sqlite`, which builds the crate from its packaged files, and confirm `cargo package --list` it lists every file in `src/rust/`, `database/migrations/rust/`, `resources/views/rust/`, and `resources/dist/`.
+3. Run `cargo publish --dry-run --features laravel-rust/database-sqlite`.
+4. Ask before running `cargo publish --features laravel-rust/database-sqlite`. A published version cannot be replaced, only yanked.
 
 ## References
 

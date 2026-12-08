@@ -25,7 +25,7 @@ Add package features in the right place and wire them through the service provid
 
 1. Keep provider wiring in `register()` or `boot()` unless extracting a method makes a real repeated concern clearer.
 2. Put container bindings and `mergeConfigFrom` calls in `register()` when the host app must be able to override configuration.
-3. Put resource loading in boot-time methods with Laravel-native APIs such as `loadRoutesFrom`, `loadViewsFrom`, and `loadTranslationsFrom`.
+3. Put resource loading in boot-time methods with Laravel-native APIs such as `loadRoutesFrom`, `loadViewsFrom`, and `loadJsonTranslationsFrom`.
 4. Guard console-only publishing and command registration with `runningInConsole()` before calling `publishes`, `publishesMigrations`, or `commands`.
 5. Name publish tags with the `:package_slug-*` convention so consumers can target individual resource groups.
 6. Add tests for the observable provider behavior: merged config, loaded routes, publish tags, or command registration.
@@ -43,7 +43,7 @@ Provider wiring anti-patterns:
 - `src/php/config/*.php`
 - `src/php/routes/*.php`
 - `resources/views/php/`
-- `src/php/lang/`
+- `lang/`
 - `database/migrations/php/`
 - `resources/dist/`
 - `src/php/src/Console/Commands/`

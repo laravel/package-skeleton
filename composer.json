@@ -22,10 +22,7 @@
     },
     "require-dev": {
         "larastan/larastan": "^3.9",
-        "laravel/agent-detector": "^2.0",
-        "laravel/chisel": "^0.1",
         "laravel/pint": "^1.29",
-        "laravel/prompts": "^0.3",
         "laravel/pao": "^1.0",
         "orchestra/testbench": "^10.0||^11.0",
         "pestphp/pest": "^4.6||^5.0",
@@ -48,10 +45,10 @@
     },
     "scripts": {
         "post-install-cmd": [
-            "@php src/php/configure.php"
+            "@php configure.php"
         ],
         "post-update-cmd": [
-            "@php src/php/configure.php"
+            "@php configure.php"
         ],
         "post-autoload-dump": [
             "@clear",

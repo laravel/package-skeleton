@@ -1,6 +1,6 @@
 ---
 name: package-php
-description: "Use this skill when changing the Laravel (PHP) package: code in src/php, its migrations in database/migrations/php, views in resources/views/php, shared assets in resources/dist, composer.json, checks, or a Packagist release. Do not use for the Rust or Go packages."
+description: "Use this skill when changing the Laravel (PHP) package: code in src/php, its migrations in database/migrations/php, views in resources/views/php, composer.json, checks, or a Packagist release. Do not use for the packages in other languages."
 license: MIT
 metadata:
   author: laravel
@@ -10,14 +10,13 @@ metadata:
 
 ## Primary Goal
 
-Keep the Laravel package a small, idiomatic Laravel package that behaves as `spec/SPEC.md` says, and stays in step with the Rust and Go packages.
+Keep the Laravel package a small, idiomatic Laravel package<!-- @chisel-multilanguage --> that behaves as `spec/SPEC.md` says and stays in step with the other languages<!-- @end-chisel-multilanguage -->.
 
 ## Workflow
 
-1. Read `spec/SPEC.md`. If the change alters behavior, settings, or tables, update the spec and note which other languages need the same change.
-2. Follow the Laravel package documentation at https://laravel.com/docs/packages, and use `package-scaffold` for service provider wiring and publish tags.
-3. Put each kind of code where *Where Things Go* says, and give it the same feature name the Rust and Go packages use.
-4. Test it with `package-testing`, then run the checks below from the repository root.
+1. Follow the Laravel package documentation at https://laravel.com/docs/packages, and use `package-scaffold` for service provider wiring and publish tags.<!-- @chisel-multilanguage --> If the change alters behavior, settings, or tables, update `spec/SPEC.md` first and note which other languages need the same change.<!-- @end-chisel-multilanguage -->
+2. Put each kind of code where *Where Things Go* says<!-- @chisel-multilanguage -->, and give it the same feature name the other languages use<!-- @end-chisel-multilanguage -->.
+3. Test it with `package-testing`, then run the checks below from the repository root.
 
 ## Where Things Go
 
@@ -26,9 +25,9 @@ Keep the Laravel package a small, idiomatic Laravel package that behaves as `spe
 - `src/php/config/skeleton.php`: settings merged under the `skeleton` key. Read environment variables here only, with `SKELETON_*` names.
 - `src/php/routes/skeleton.php`: routes, loaded with `loadRoutesFrom`.
 - `resources/views/php/`: Blade views under the `skeleton::` namespace.
-- `src/php/lang/`: translations under the `skeleton::` namespace.
+- `lang/`: JSON translations (`lang/{locale}.json`), loaded with `loadJsonTranslationsFrom`.<!-- @chisel-multilanguage --> Keep them JSON so the other languages can read them once they support translations.<!-- @end-chisel-multilanguage -->
 - `database/migrations/php/`: migrations, published with `publishesMigrations`.
-- `resources/dist/`: assets shared with every language, published to `public/vendor/skeleton`.
+- `resources/dist/`: assets, published to `public/vendor/skeleton`.
 - `src/php/src/Console/Commands/`: Artisan commands named `skeleton:<action>`.
 - `src/php/tests/`: Pest tests on Orchestra Testbench.
 - `src/php/pint.json`, `src/php/phpstan.neon.dist`, `src/php/phpunit.xml.dist`: tool configuration. The Composer scripts pass these paths to each tool.
@@ -54,12 +53,14 @@ composer test
 
 1. Run the checks.
 2. Use `package-release` for the changelog and release notes.
-3. Ask before tagging. Packagist reads the root `composer.json` and the repository's `vX.Y.Z` tags, and `.gitattributes` keeps the Rust and Go files out of the Composer download.
+3. Ask before tagging. Packagist reads the root `composer.json` and the repository's `vX.Y.Z` tags.<!-- @chisel-multilanguage --> `.gitattributes` keeps the other languages' files out of the Composer download.<!-- @end-chisel-multilanguage -->
 
 ## References
 
 - https://laravel.com/docs/packages
+<!-- @chisel-multilanguage -->
 - `spec/SPEC.md`
+<!-- @end-chisel-multilanguage -->
 - `composer.json`
 - `src/php/src/SkeletonServiceProvider.php`
 - `src/php/tests/`
@@ -67,11 +68,13 @@ composer test
 
 ## Examples
 
-- Add a setting: add the key to `src/php/config/skeleton.php` with an `env('SKELETON_<NAME>', ..)` default, test the merged value, document it in `src/php/README.md`, add it to the settings table in `spec/SPEC.md`, then add it to the Rust and Go packages.
-- Add a table: add a timestamped migration to `database/migrations/php`, test that it runs, add the table to `spec/SPEC.md`, then add matching migrations to `database/migrations/rust` and `database/migrations/go`.
+- Add a setting: add the key to `src/php/config/skeleton.php` with an `env('SKELETON_<NAME>', ..)` default, test the merged value, document it in `src/php/README.md`<!-- @chisel-multilanguage -->, add it to the settings table in `spec/SPEC.md`, then add it to the other languages<!-- @end-chisel-multilanguage -->.
+- Add a table: add a timestamped migration to `database/migrations/php`, test that it runs<!-- @chisel-multilanguage -->, add the table to `spec/SPEC.md`, then add matching migrations for the other languages<!-- @end-chisel-multilanguage -->.
 
 ## Anti-Patterns
 
 - Moving `composer.json`, `testbench.yaml`, or `workbench/` into `src/php`; Composer, Packagist, and Testbench only read them from the root.
 - Calling `env()` outside config files.
+<!-- @chisel-multilanguage -->
 - Changing behavior in one language without updating `spec/SPEC.md`.
+<!-- @end-chisel-multilanguage -->

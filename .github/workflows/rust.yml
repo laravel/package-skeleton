@@ -5,7 +5,7 @@ on:
     branches:
       - main
       - '*.x'
-    paths:
+    paths: &paths
       - 'Cargo.toml'
       - 'src/rust/**'
       - 'database/migrations/rust/**'
@@ -14,14 +14,7 @@ on:
       - 'spec/**'
       - '.github/workflows/rust.yml'
   pull_request:
-    paths:
-      - 'Cargo.toml'
-      - 'src/rust/**'
-      - 'database/migrations/rust/**'
-      - 'resources/views/rust/**'
-      - 'resources/dist/**'
-      - 'spec/**'
-      - '.github/workflows/rust.yml'
+    paths: *paths
 
 permissions:
   contents: read
@@ -58,5 +51,5 @@ jobs:
       - name: Test Suite
         run: cargo test
 
-      - name: Package contents
-        run: cargo package --list --allow-dirty
+      - name: Package
+        run: cargo package --allow-dirty --features laravel-rust/database-sqlite

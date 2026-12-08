@@ -1,3 +1,7 @@
+/* @chisel-views */
+use std::collections::HashMap;
+
+/* @end-chisel-views */
 use laravel::foundation::ApplicationBuilder;
 use laravel::testing::prelude::*;
 /* @chisel-config */
@@ -25,10 +29,11 @@ fn create() -> Application {
 }
 
 #[laravel::test(app = create)]
-async fn it_resolves_the_singleton(app: Application) {
-    let service = app.resolve::<Skeleton>().await;
+async fn it_registers_the_service_as_a_singleton(app: Application) {
+    let first = app.resolve::<Skeleton>().await;
+    let second = app.resolve::<Skeleton>().await;
 
-    assert!(matches!(*service, Skeleton));
+    assert!(std::ptr::eq(&*first, &*second));
 }
 /* @chisel-config */
 
@@ -55,8 +60,12 @@ async fn it_reads_the_package_config_from_the_environment() {
 /* @chisel-views */
 
 #[laravel::test(app = create)]
-async fn it_loads_the_package_views(_app: Application) {
-    assert!(laravel::view::exists("skeleton::placeholder"));
+async fn it_renders_the_package_views(_app: Application) {
+    let html = laravel::view("skeleton::placeholder", HashMap::<String, String>::new())
+        .render()
+        .unwrap();
+
+    assert!(html.as_str().contains("Skeleton placeholder view."));
 }
 /* @end-chisel-views */
 /* @chisel-commands */

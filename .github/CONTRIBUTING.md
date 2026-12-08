@@ -13,31 +13,13 @@ For significant changes, please open an issue first so we can discuss the approa
 
 ## Guidelines
 
-- Ensure the coding style passes by running `composer lint`.
+- Run the checks for the code you change, below, before opening a pull request.
 - Send a coherent commit history, making sure each commit in your pull request is meaningful.
 - You may need to [rebase](https://git-scm.com/book/en/v2/Git-Branching-Rebasing) to avoid merge conflicts.
 - Please remember that we follow [SemVer](http://semver.org/).
 
-## Setup
+## Checks
 
-Clone your fork, then install the dev dependencies:
-
-```bash
-composer install
-```
-
-## Lint
-
-Lint your code:
-
-```bash
-composer lint
-```
-
-## Tests
-
-Run all tests:
-
-```bash
-composer test
-```
+- PHP: run `composer install`, then `composer test`. Fix formatting with `composer lint`.
+- Rust: run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`. Fix formatting with `cargo fmt`.
+- Go: run `go vet ./...` and `go test -race ./...`. Fix formatting with `go fmt ./...`.

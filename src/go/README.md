@@ -1,8 +1,15 @@
-# :package_name for Laravel Go
+<div align="center">
+    <h1>:package_name for Laravel Go</h1>
+</div>
+
+<p align="center">
+    <a href="https://pkg.go.dev/github.com/vendor-name/skeleton/src/go"><img src="https://pkg.go.dev/badge/github.com/vendor-name/skeleton/src/go.svg" alt="Go Reference"></a>
+    <a href="https://github.com/:vendor_slug/:package_slug/actions"><img alt="GitHub Workflow Status (main)" src="https://img.shields.io/github/actions/workflow/status/:vendor_slug/:package_slug/go.yml?branch=main&label=Tests&style=flat-square"></a>
+</p>
 
 :package_description
 
-This is the [Laravel Go](https://laravel.com/go) port of [:package_name](../../README.md).
+This is the [Laravel Go](https://laravel.com/go) package for [:package_name](../../README.md).
 
 ## Installation
 
@@ -35,6 +42,10 @@ Then run the package's migrations along with your application's:
 laravel migrate
 ```
 <!-- @end-chisel-migrations -->
+
+## Usage
+
+<!-- Add a basic usage example here. -->
 <!-- @chisel-config -->
 
 ## Configuration
@@ -79,7 +90,3 @@ laravel skeleton:placeholder
 ```shell
 go test ./...
 ```
-
-## License
-
-:package_name is open-sourced software licensed under the [MIT license](../../LICENSE.md).

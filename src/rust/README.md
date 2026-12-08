@@ -1,8 +1,16 @@
-# :package_name for Laravel Rust
+<div align="center">
+    <h1>:package_name for Laravel Rust</h1>
+</div>
+
+<p align="center">
+    <a href="https://crates.io/crates/vendor-name-skeleton"><img src="https://img.shields.io/crates/v/vendor-name-skeleton.svg?style=flat-square" alt="Crates.io"></a>
+    <a href="https://github.com/:vendor_slug/:package_slug/actions"><img alt="GitHub Workflow Status (main)" src="https://img.shields.io/github/actions/workflow/status/:vendor_slug/:package_slug/rust.yml?branch=main&label=Tests&style=flat-square"></a>
+    <a href="https://crates.io/crates/vendor-name-skeleton"><img src="https://img.shields.io/crates/d/vendor-name-skeleton.svg?style=flat-square" alt="Total Downloads"></a>
+</p>
 
 :package_description
 
-This is the [Laravel Rust](https://laravel.com/rust) port of [:package_name](../../README.md).
+This is the [Laravel Rust](https://laravel.com/rust) package for [:package_name](../../README.md).
 
 ## Installation
 
@@ -28,6 +36,10 @@ Then run the package's migrations along with your application's:
 laravel migrate
 ```
 <!-- @end-chisel-migrations -->
+
+## Usage
+
+<!-- Add a basic usage example here. -->
 <!-- @chisel-config -->
 
 ## Configuration
@@ -71,7 +83,3 @@ laravel skeleton:placeholder
 ```shell
 cargo test
 ```
-
-## License
-
-:package_name is open-sourced software licensed under the [MIT license](../../LICENSE.md).

@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 return [
 
-    'placeholder' => 'default',
+    'placeholder' => env('SKELETON_PLACEHOLDER', 'default'),
 
 ];
