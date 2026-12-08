@@ -577,7 +577,9 @@ marked_files() {
         src/go/README.md \
         spec/SPEC.md \
         AGENTS.md \
-        .agents/skills/package-php/SKILL.md
+        .agents/skills/package-php/SKILL.md \
+        .agents/skills/package-php/references/testing.md \
+        .agents/skills/package-release/SKILL.md
 }
 
 remove_marked_sections() {
@@ -614,14 +616,15 @@ remove_language() {
         php)
             remove_paths src/php composer.json composer.lock testbench.yaml workbench resources/boost lang \
                 database/migrations/php resources/views/php .github/workflows/php.yml \
-                .agents/skills/package-php .agents/skills/package-scaffold .agents/skills/package-testing \
-                .agents/skills/package-compatibility .agents/skills/package-generate-skill
+                .agents/skills/package-php .agents/skills/package-scaffold \
+                .agents/skills/package-generate-skill
             remove_dependabot_ecosystem composer
             remove_markdown_section "$agents" 'PHP Package'
-            remove_lines_containing "$agents" package-php package-scaffold package-testing package-compatibility package-generate-skill
+            remove_lines_containing "$agents" package-php package-scaffold package-generate-skill
             remove_lines_containing "$readme" src/php
             remove_lines_containing "$contributing" '- PHP:'
-            remove_lines_containing "$release" '   - PHP:' '- `composer.json`'
+            remove_markdown_section "$release" PHP
+            remove_lines_containing "$release" '- `composer.json`'
             remove_lines_containing .gitattributes export-ignore
             remove_lines_containing .gitignore '# PHP' /build /coverage/ phpunit composer.lock
             [ -d "$ROOT/vendor" ] && MANUAL_STEPS+=('Delete `vendor/`: it only held Composer packages for the PHP package.')
@@ -634,22 +637,25 @@ remove_language() {
             remove_lines_containing "$agents" package-rust
             remove_lines_containing "$readme" src/rust
             remove_lines_containing "$contributing" '- Rust:'
-            remove_lines_containing "$release" '   - Rust:' '- `Cargo.toml`'
+            remove_markdown_section "$release" Rust
+            remove_lines_containing "$release" Cargo.toml
+            replace_text "$release" ', setting the crate version' ''
             remove_lines_containing "$workflow" rust Cargo
             remove_lines_containing .gitignore '# Rust' /target /Cargo.lock
             remove_lines_containing .gitattributes rust Cargo
             ;;
         go)
-            remove_paths src/go go.mod go.sum go.work database/migrations/go resources/views/go resources/dist.go \
+            remove_paths src/go go.mod go.sum go.work database/migrations/go resources/views/go public.go \
                 .github/workflows/go.yml .agents/skills/package-go
             remove_dependabot_ecosystem gomod
             remove_markdown_section "$agents" 'Go Package'
             remove_lines_containing "$agents" package-go
             remove_lines_containing "$readme" src/go
             remove_lines_containing "$contributing" '- Go:'
-            remove_lines_containing "$release" '   - Go:' '- `go.mod`'
-            remove_lines_containing "$workflow" /go go.mod go.sum go.work go.yml dist.go
-            remove_lines_containing .gitattributes /go dist.go
+            remove_markdown_section "$release" Go
+            remove_lines_containing "$release" '- `go.mod`'
+            remove_lines_containing "$workflow" /go go.mod go.sum go.work go.yml public.go
+            remove_lines_containing .gitattributes /go public.go
             remove_lines_containing .gitignore '# Go' '*.test' /coverage.out
             ;;
     esac
@@ -709,12 +715,12 @@ remove_feature() {
             remove_path src/php/src/Facades
             ;;
         assets)
-            remove_paths resources/dist resources/dist.go src/go/assets.go
-            remove_lines_containing Cargo.toml '"/resources/dist/**",'
-            remove_lines_containing .gitattributes resources/dist
+            remove_paths public public.go src/go/assets.go
+            remove_lines_containing Cargo.toml '"/public/**",'
+            remove_lines_containing .gitattributes public.go
 
             for file in "${workflows[@]}"; do
-                remove_lines_containing "$file" resources/dist
+                remove_lines_containing "$file" "'public"
             done
             ;;
         boost_skill)
@@ -862,9 +868,9 @@ replace_placeholders() {
             my $relative = substr($file, length($root) + 1);
             my $updated = $contents;
 
-            if ($relative =~ m{^(?:src/go/|database/migrations/go/|resources/views/go/|\.agents/skills/package-go/)}) {
+            if ($relative =~ m{^(?:public\.go$|src/go/|database/migrations/go/|resources/views/go/|\.agents/skills/package-go/)}) {
                 # Go identifiers cannot contain dashes, so the package name gets its own form.
-                $updated =~ s/(?<=ackage )skeleton|\bskeleton(?=\.[A-Z]| ")/$ENV{GO_PACKAGE}/g;
+                $updated =~ s/(?<=ackage )skeleton|\bskeleton(?=\.[A-Z]| "|_test\b|\.go\b)/$ENV{GO_PACKAGE}/g;
             }
 
             $updated =~ s/($pattern)/$values{$1}/g;
@@ -973,7 +979,7 @@ remove_chisel_markers() {
 cleanup_empty_directories() {
     local path
 
-    for path in resources/boost resources/views resources/dist resources database/migrations database src/php/src/Console .github/workflows .github; do
+    for path in resources/boost resources/views resources database/migrations database src/php/src/Console .github/workflows .github; do
         if [ -d "$ROOT/$path" ] && [ -z "$(ls -A "$ROOT/$path")" ]; then
             rmdir "$ROOT/$path"
             track_removed "$path"

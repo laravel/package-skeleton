@@ -36,8 +36,7 @@ impl ServiceProvider for SkeletonServiceProvider {
         /* @end-chisel-views */
         /* @chisel-assets */
 
-        app.routing()
-            .assets("skeleton", laravel::embed!("resources/dist"));
+        app.routing().assets("skeleton", laravel::embed!("public"));
         /* @end-chisel-assets */
         /* @chisel-migrations */
 

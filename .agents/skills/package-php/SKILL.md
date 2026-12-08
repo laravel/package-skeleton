@@ -1,6 +1,6 @@
 ---
 name: package-php
-description: "Use this skill when changing the Laravel (PHP) package: code in src/php, its migrations in database/migrations/php, views in resources/views/php, composer.json, checks, or a Packagist release. Do not use for the packages in other languages."
+description: "Use this skill when changing the Laravel (PHP) package: code in src/php, its migrations in database/migrations/php, views in resources/views/php, composer.json, Pest tests, or checks. Do not use for the packages in other languages."
 license: MIT
 metadata:
   author: laravel
@@ -16,7 +16,7 @@ Keep the Laravel package a small, idiomatic Laravel package<!-- @chisel-multilan
 
 1. Follow the Laravel package documentation at https://laravel.com/docs/packages, and use `package-scaffold` for service provider wiring and publish tags.<!-- @chisel-multilanguage --> If the change alters behavior, settings, or tables, update `spec/SPEC.md` first and note which other languages need the same change.<!-- @end-chisel-multilanguage -->
 2. Put each kind of code where *Where Things Go* says<!-- @chisel-multilanguage -->, and give it the same feature name the other languages use<!-- @end-chisel-multilanguage -->.
-3. Test it with `package-testing`, then run the checks below from the repository root.
+3. Test it as `references/testing.md` describes, then run the checks below from the repository root.
 
 ## Where Things Go
 
@@ -27,7 +27,7 @@ Keep the Laravel package a small, idiomatic Laravel package<!-- @chisel-multilan
 - `resources/views/php/`: Blade views under the `skeleton::` namespace.
 - `lang/`: JSON translations (`lang/{locale}.json`), loaded with `loadJsonTranslationsFrom`.<!-- @chisel-multilanguage --> Keep them JSON so the other languages can read them once they support translations.<!-- @end-chisel-multilanguage -->
 - `database/migrations/php/`: migrations, published with `publishesMigrations`.
-- `resources/dist/`: assets, published to `public/vendor/skeleton`.
+- `public/`: assets, published to `public/vendor/skeleton`.
 - `src/php/src/Console/Commands/`: Artisan commands named `skeleton:<action>`.
 - `src/php/tests/`: Pest tests on Orchestra Testbench.
 - `src/php/pint.json`, `src/php/phpstan.neon.dist`, `src/php/phpunit.xml.dist`: tool configuration. The Composer scripts pass these paths to each tool.
@@ -51,9 +51,7 @@ composer test
 
 ## Releasing
 
-1. Run the checks.
-2. Use `package-release` for the changelog and release notes.
-3. Ask before tagging. Packagist reads the root `composer.json` and the repository's `vX.Y.Z` tags.<!-- @chisel-multilanguage --> `.gitattributes` keeps the other languages' files out of the Composer download.<!-- @end-chisel-multilanguage -->
+Run the checks, then follow `package-release`.
 
 ## References
 
@@ -64,7 +62,8 @@ composer test
 - `composer.json`
 - `src/php/src/SkeletonServiceProvider.php`
 - `src/php/tests/`
-- `package-scaffold`, `package-testing`, `package-compatibility`, `package-release`
+- `references/testing.md`
+- `package-scaffold`, `package-release`
 
 ## Examples
 

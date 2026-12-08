@@ -5,11 +5,11 @@ import (
 
 	laravel "go.laravel.com"
 
-	"github.com/vendor-name/skeleton/resources"
+	public "github.com/vendor-name/skeleton"
 )
 
 func registerAssets(app *laravel.Registrar) error {
-	files, err := fs.Sub(resources.Dist, "dist")
+	files, err := fs.Sub(public.Files, "public")
 	if err != nil {
 		return err
 	}

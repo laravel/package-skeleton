@@ -9,7 +9,7 @@ The root is shaped like a Laravel package, and each folder Laravel developers ex
 - `src/php`, `src/rust`, `src/go`: each language's code, tests, README, and tool configuration: `pint.json` and `phpstan.neon.dist` for PHP, `rustfmt.toml` for Rust (lint levels live in the root `Cargo.toml`, the only place Cargo reads them). Go needs none: gofmt and `go vet` have no configuration. `src/php` also holds `config` and `routes`; Rust and Go settings are typed structs in code, so only PHP has config files.
 - `database/migrations/{php,rust,go}`: each language's migrations for the same tables. `database/migrations/go` is a Go package named `migrations`.
 - `resources/views/{php,rust,go}`: Blade, MiniJinja, and `html/template` views. `resources/views/go` is a Go package named `views` that embeds them.
-- `resources/dist`: the assets every language serves at `/vendor/<package>/`. PHP publishes it, Rust embeds it, and `resources/dist.go` (Go package `resources`) embeds it for Go, because `//go:embed` cannot reach a parent directory or follow a symlink. Keep that Go file out of `resources/dist` itself, or PHP would publish it and Rust would serve it.
+- `public`: the assets every language serves at `/vendor/<package>/`, the folder Laravel packages publish assets from. PHP publishes it, Rust embeds it, and the root `public.go` embeds it for Go, because `//go:embed` cannot reach a parent directory or follow a symlink. Keep Go files out of `public` itself, or PHP would publish them and Rust would serve them.
 - `lang`: JSON translations (`lang/{locale}.json`). Only PHP loads them today; keep them JSON so Rust and Go can read the same files once they support translations.
 - `spec/SPEC.md`: the settings, tables, and behavior every package implements.
 - Manifests: `composer.json`, `Cargo.toml` (its `[lib]`, `[[test]]`, `build`, and `include` point into `src/rust` and the shared folders), and `go.mod` with `go.work`. `go.work` keeps Go from reading Composer's `vendor/` as Go vendoring; applications that install the module ignore it.
@@ -36,12 +36,10 @@ The root is shaped like a Laravel package, and each folder Laravel developers ex
 
 ## Local Skills
 
-- `package-php`: use when changing the Laravel (PHP) package: `src/php`, `database/migrations/php`, `resources/views/php`, `composer.json`, checks, and Packagist releases.
+- `package-php`: use when changing the Laravel (PHP) package: `src/php`, `database/migrations/php`, `resources/views/php`, `composer.json`, Pest tests, and checks.
 - `package-scaffold`: use when adding PHP package capabilities or wiring them through the service provider, including commands, migrations, routes, config, views, translations, assets, middleware, publish tags, workbench files, and console-only behavior.
-- `package-testing`: use when adding or changing PHP package tests with Pest 4/5 and Orchestra Testbench.
-- `package-compatibility`: use when reviewing code, dependencies, or CI against the PHP and Laravel support matrix.
-- `package-rust`: use when changing the Laravel Rust package: `src/rust`, `database/migrations/rust`, `resources/views/rust`, `Cargo.toml`, checks, and crates.io releases.
-- `package-go`: use when changing the Laravel Go package: `src/go`, `database/migrations/go`, `resources/views/go`, `go.mod`, checks, and module releases.
-- `package-release`: use when preparing changelog, release notes, tags, or GitHub release workflow changes.
+- `package-rust`: use when changing the Laravel Rust package: `src/rust`, `database/migrations/rust`, `resources/views/rust`, `Cargo.toml`, tests, and checks.
+- `package-go`: use when changing the Laravel Go package: `src/go`, `database/migrations/go`, `resources/views/go`, `go.mod`, tests, and checks.
+- `package-release`: use when releasing the package in any language: changelog, release notes, versions, tags, registry publishing, or GitHub release workflow changes.
 - `package-generate-skill`: use when updating the bundled Boost skill from the PHP package implementation, README, and examples.
 - `skeleton-development`: use when changing this skeleton repository itself, including placeholders, configure flow, temporary phase tests, or scaffold-wide conventions.

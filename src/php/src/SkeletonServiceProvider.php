@@ -61,7 +61,7 @@ class SkeletonServiceProvider extends ServiceProvider
 
         /* @chisel-assets */
         $this->publishes([
-            __DIR__.'/../../../resources/dist' => public_path('vendor/skeleton'),
+            __DIR__.'/../../../public' => public_path('vendor/skeleton'),
         ], ['skeleton', 'skeleton-assets']);
         /* @end-chisel-assets */
 

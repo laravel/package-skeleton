@@ -25,6 +25,6 @@
 /src/go            export-ignore
 /database/migrations/go   export-ignore
 /resources/views/go       export-ignore
-/resources/dist.go        export-ignore
+/public.go         export-ignore
 /spec              export-ignore
 /src/php/README.md export-ignore

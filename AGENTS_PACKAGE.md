@@ -11,7 +11,7 @@ The root is shaped like a Laravel package, and each shared folder holds one subf
 - `database/migrations/<language>`: migrations for the same tables in every language.
 - `resources/views/<language>`: views, written per language because each uses its own template engine.
 <!-- @chisel-assets -->
-- `resources/dist`: the assets every package serves at `/vendor/:package_slug/`.
+- `public`: the assets every package serves at `/vendor/:package_slug/`.
 <!-- @end-chisel-assets -->
 - `spec/SPEC.md`: the shared contract, with the settings, tables, and behavior every package implements. Change the spec first, then each package.
 <!-- @end-chisel-multilanguage -->
@@ -55,11 +55,9 @@ Lives in `src/go`: `Register` in the package's main file wires each part, and a 
 
 ## Local Skills
 
-- `package-php`: use when changing the Laravel (PHP) package: `src/php`, `database/migrations/php`, `resources/views/php`, `composer.json`, checks, and Packagist releases.
+- `package-php`: use when changing the Laravel (PHP) package: `src/php`, `database/migrations/php`, `resources/views/php`, `composer.json`, Pest tests, and checks.
 - `package-scaffold`: use when adding PHP package capabilities or wiring them through the service provider, including commands, migrations, routes, config, views, translations, assets, middleware, publish tags, workbench files, and console-only behavior.
-- `package-testing`: use when adding or changing PHP package tests with Pest 4/5 and Orchestra Testbench.
-- `package-compatibility`: use when reviewing code, dependencies, or CI against the PHP and Laravel support matrix.
-- `package-rust`: use when changing the Laravel Rust package: `src/rust`, `database/migrations/rust`, `resources/views/rust`, `Cargo.toml`, checks, and crates.io releases.
-- `package-go`: use when changing the Laravel Go package: `src/go`, `database/migrations/go`, `resources/views/go`, `go.mod`, checks, and module releases.
-- `package-release`: use when preparing changelog, release notes, tags, or GitHub release workflow changes.
+- `package-rust`: use when changing the Laravel Rust package: `src/rust`, `database/migrations/rust`, `resources/views/rust`, `Cargo.toml`, tests, and checks.
+- `package-go`: use when changing the Laravel Go package: `src/go`, `database/migrations/go`, `resources/views/go`, `go.mod`, tests, and checks.
+- `package-release`: use when releasing the package in any language: changelog, release notes, versions, tags, registry publishing, or GitHub release workflow changes.
 - `package-generate-skill`: use when updating the bundled Boost skill from the PHP package implementation, README, and examples.

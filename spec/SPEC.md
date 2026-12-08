@@ -32,5 +32,5 @@ Every package reads and writes the same tables, so one database can serve applic
 - The `skeleton::placeholder` view renders `Skeleton placeholder view.`
 <!-- @end-chisel-views -->
 <!-- @chisel-assets -->
-- The package serves `resources/dist` at `/vendor/skeleton/`.
+- The package serves `public` at `/vendor/skeleton/`.
 <!-- @end-chisel-assets -->

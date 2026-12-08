@@ -10,7 +10,7 @@ on:
       - 'src/rust/**'
       - 'database/migrations/rust/**'
       - 'resources/views/rust/**'
-      - 'resources/dist/**'
+      - 'public/**'
       - 'spec/**'
       - '.github/workflows/rust.yml'
   pull_request:

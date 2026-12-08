@@ -17,7 +17,7 @@ on:
       - 'src/go/**'
       - 'database/migrations/go/**'
       - 'resources/views/go/**'
-      - 'resources/dist.go'
+      - 'public.go'
       - '.github/workflows/go.yml'
   pull_request:
     paths-ignore: *paths

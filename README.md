@@ -17,7 +17,7 @@ The root is shaped like a Laravel package, and each folder you expect holds one 
 | `src/php`, `src/rust`, `src/go` | Each language's code, tests, README, and tool configuration. `src/php` also holds `config` and `routes`. |
 | `database/migrations/{php,rust,go}` | Each language's migrations for the same tables. |
 | `resources/views/{php,rust,go}` | Blade, MiniJinja, and Go `html/template` views. |
-| `resources/dist` | Assets every language serves. |
+| `public` | Assets every language serves. |
 | `lang` | JSON translations. PHP loads them today; JSON keeps them readable by Rust and Go once they support translations. |
 | `spec/SPEC.md` | The settings, tables, and behavior every language implements. |
 | `composer.json`, `Cargo.toml`, `go.mod` | Each language's manifest, in the root so every language can read the shared folders. |

@@ -39,7 +39,7 @@ Keep the package's bundled Boost skill accurate, concise, and focused on helping
 - `src/php/routes/*.php`
 - `database/migrations/php/`
 - `README.md`
-- `src/php/tests/Feature/` and `src/php/tests/Unit/`
+- `src/php/tests/Feature/`
 
 ## Examples
 

@@ -14,7 +14,7 @@ include = [
     "/src/rust/**",
     "/database/migrations/rust/**",
     "/resources/views/rust/**",
-    "/resources/dist/**",
+    "/public/**",
     "/Cargo.toml",
     "/LICENSE.md",
 ]

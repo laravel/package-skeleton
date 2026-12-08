@@ -12,8 +12,8 @@ on:
       - 'src/go/**'
       - 'database/migrations/go/**'
       - 'resources/views/go/**'
-      - 'resources/dist/**'
-      - 'resources/dist.go'
+      - 'public/**'
+      - 'public.go'
       - 'spec/**'
       - '.github/workflows/go.yml'
   pull_request:
